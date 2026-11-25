@@ -1,6 +1,8 @@
 # Changelog
 
-## 0.1.0
+## 0.1.0 - Unreleased
+
+Proposed first independent package version. Not published; publication requires separate approval.
 
 - Validate PHP 8.2 and 8.4 and install actual Composer dependencies from the archive manifest; exercise SMTP message construction and VAPID key generation without sending.
 

@@ -28,12 +28,15 @@ class PackagingTests(unittest.TestCase):
         result = self.build(*args)
         self.assertEqual(result.returncode, 0, result.stderr)
         archive = Path(result.stdout.strip())
+        version = (self.root / "VERSION").read_text().strip()
+        self.assertTrue(archive.name.startswith(f"php-plugins-v{version}"), archive.name)
         self.assertEqual(archive.with_suffix(".zip.sha256").read_text().split()[0],
                          hashlib.sha256(archive.read_bytes()).hexdigest())
         with zipfile.ZipFile(archive) as pack:
             self.assertIsNone(pack.testzip())
             names = pack.namelist()
             manifest = json.loads(pack.read("modules.json"))
+            self.assertEqual(manifest["version"], version)
             self.assertEqual({module["id"] for module in manifest["modules"]}, expected)
             self.assertEqual(manifest["composer"], composer)
             self.assertEqual({name.split("/")[1] for name in names if name.startswith("modules/")}, expected)

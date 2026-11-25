@@ -12,9 +12,9 @@ Optional, reusable application components selected at development or build time.
 
 ## `php/`
 
-Migrated from php-plugins#1 at `92299ca92877d6865bd019c7bb74bb019080d361`. The code was extracted unchanged from PHP Seed 0.1.0.
+The code was extracted unchanged from the earlier PHP Seed 0.1.0 package.
 
-- Preserve PHP 8.2 compatibility, framework-neutral interfaces, the `installer/` and `modules/` relative paths, and the `PhpSeed\{Installer,Smtp,Pwa,WebPush}` namespaces. MojDoktor and RasporedVoznji vendor these files from PHP Seed 0.1.0 and call `PhpSeed\Installer\Modules::environment()`.
+- Preserve PHP 8.2 compatibility, framework-neutral interfaces, the `installer/` and `modules/` relative paths, and the `PhpSeed\{Installer,Smtp,Pwa,WebPush}` namespaces. Existing consuming applications vendor these files from PHP Seed 0.1.0 and call `PhpSeed\Installer\Modules::environment()`.
 - Web Push requires PWA (`modules/web-push/module.json`). Keep that dependency enforced by `tools/build-release.py` and its tests.
 - Web Push sends only to trusted, server-configured service hosts. Never accept the allowlist from clients.
 - Composer constraints live in each `module.json`. Consumers install and lock them and bundle `vendor/` in their own deployable archives.

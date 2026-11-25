@@ -1,0 +1,8 @@
+{
+  "id": "smtp",
+  "version": "0.1.0",
+  "requires": [],
+  "composer": {
+    "phpmailer/phpmailer": "^6.9"
+  }
+}

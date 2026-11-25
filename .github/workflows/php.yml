@@ -1,0 +1,60 @@
+name: PHP plugin validation
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    defaults:
+      run:
+        working-directory: php
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.2', '8.4']
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mbstring, curl, openssl
+          tools: composer:v2
+          coverage: none
+      - name: Validate and build source pack
+        run: |
+          find installer modules -name '*.php' -print0 | xargs -0 -n1 php -l
+          find installer modules -name '*.js' -print0 | xargs -0 -I{} sh -c 'node --input-type=module --check < "$1"' sh {}
+          php tests/smoke.php
+          python3 -m unittest discover -s tests -v
+          python3 tools/build-release.py
+          (cd dist && sha256sum -c *.sha256)
+      - name: Install and exercise actual plugin dependencies from source archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/plugin-consumer"
+          unzip -q "dist/php-plugins-v$(cat VERSION).zip" -d "$RUNNER_TEMP/plugin-consumer"
+          cd "$RUNNER_TEMP/plugin-consumer"
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          manifest = json.loads(Path("modules.json").read_text())
+          Path("composer.json").write_text(json.dumps({"require": manifest["composer"]}))
+          PY
+          composer install --no-interaction --no-progress
+          composer check-platform-reqs
+          php "$GITHUB_WORKSPACE/php/tests/dependencies.php" "$PWD"
+      - if: matrix.php == '8.4'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: php-plugins-package
+          path: php/dist/*
+          if-no-files-found: error

@@ -1,0 +1,10 @@
+{
+  "id": "web-push",
+  "version": "0.1.0",
+  "requires": [
+    "pwa"
+  ],
+  "composer": {
+    "minishlink/web-push": "^9.0"
+  }
+}

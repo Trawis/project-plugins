@@ -45,10 +45,10 @@ class PackagingTests(unittest.TestCase):
 
     def test_all(self):
         self.check_pack([], {"smtp", "pwa", "web-push"},
-                        {"phpmailer/phpmailer": "^6.9", "minishlink/web-push": "^9.0"})
+                        {"phpmailer/phpmailer": "^7.4", "minishlink/web-push": "^9.0"})
 
     def test_smtp_only(self):
-        self.check_pack(["--modules", "smtp"], {"smtp"}, {"phpmailer/phpmailer": "^6.9"})
+        self.check_pack(["--modules", "smtp"], {"smtp"}, {"phpmailer/phpmailer": "^7.4"})
 
     def test_push_with_pwa(self):
         self.check_pack(["--modules", "pwa,web-push"], {"pwa", "web-push"}, {"minishlink/web-push": "^9.0"})

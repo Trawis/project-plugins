@@ -2,6 +2,9 @@
 
 Optional, reusable application components that a consuming application selects and copies at development or build time. There are no runtime downloads, no dynamic plugin loading and no shared runtime service.
 
+See the [ecosystem architecture and compatibility contract](https://github.com/Trawis/repo-seed/blob/main/docs/project/architecture.md)
+for the boundaries between Repo Seed, Project Seeds, Project Plugins, and Project Tools.
+
 ## When to use it
 
 Use these components when a self-hosted application needs a small, framework-neutral implementation of a common optional feature and you want to own the integration yourself. If your framework already provides an equivalent (for example a native mail adapter), you may use that instead.

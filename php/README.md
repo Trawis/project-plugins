@@ -1,6 +1,6 @@
 # PHP Plugins
 
-Optional, framework-neutral PHP components for independent self-hosted applications. The PHP core helpers and starters are in [Project Seeds](https://github.com/Trawis/project-seeds/tree/main/php).
+Optional, framework-neutral PHP components for independent self-hosted applications.
 
 | Directory | Component |
 |---|---|

@@ -58,3 +58,4 @@ jobs:
           name: php-plugins-package
           path: php/dist/*
           if-no-files-found: error
+          retention-days: 7

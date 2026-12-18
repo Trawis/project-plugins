@@ -4,7 +4,7 @@ Select and copy source components into the private consumer root at development/
 
 ## Optional module selection
 
-Include installer/fields.php with trusted bundled IDs in $available inside the host's existing CSRF-protected form. Serve its CSS/JS from public/. Use PhpSeed\Installer\Modules::environment() to validate options and persist the returned values via the host's atomic config writer. Disabled modules must not register routes, jobs or assets. Host owns session handling, rate limiting, DB, installer lock, authorization and one-time bootstrap. Authentication helpers remain in PHP Seed.
+Include installer/fields.php with trusted bundled IDs in $available inside the host's existing CSRF-protected form. Serve its CSS/JS from public/. Use PhpSeed\Installer\Modules::environment() to validate options and persist the returned values via the host's atomic config writer. Disabled modules must not register routes, jobs or assets. Host owns session handling, rate limiting, DB, installer lock, authorization and one-time bootstrap.
 
 ## SMTP
 

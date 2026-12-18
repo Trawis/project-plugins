@@ -13,7 +13,6 @@ try{Modules::environment(['push_enabled'=>'1'],['pwa','web-push']);throw new Run
 check(Modules::environment(['pwa_enabled'=>'1','push_enabled'=>'1'],['pwa','web-push'])['PUSH_ENABLED']==='true');
 $smtp=['smtp_enabled'=>'1','smtp_host'=>'mail.example.test','smtp_port'=>'587','smtp_encryption'=>'tls','smtp_username'=>'test','smtp_password'=>'example','mail_from'=>'test@example.test'];
 check(Modules::environment($smtp,['smtp'])['SMTP_PORT']==='587');
-// Both current consumers use this same local SMTP validation contract.
 foreach ([
     'smtp_host' => 'bad host',
     'smtp_port' => '65536',

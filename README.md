@@ -3,7 +3,7 @@
 Optional, reusable application components that a consuming application selects and copies at development or build time. There are no runtime downloads, no dynamic plugin loading and no shared runtime service.
 
 See the [ecosystem architecture and compatibility contract](https://github.com/Trawis/repo-seed/blob/main/docs/project/architecture.md)
-for the boundaries between Repo Seed, Project Seeds, Project Plugins, and Project Tools.
+for the boundaries between Repo Seed, Project Plugins, and Project Tools.
 
 ## When to use it
 
@@ -15,7 +15,7 @@ Use these components when a self-hosted application needs a small, framework-neu
 |---|---|---|---|
 | [PHP](php/) | SMTP, PWA, Web Push (requires PWA) and optional module-selection installer helpers | PHP 8.2+ (8.4 recommended); Composer in the consuming application; Python 3.10+ only to build source packs | [README](php/README.md) · [integration](php/docs/INTEGRATION.md) · [changelog](php/CHANGELOG.md) · [security](php/SECURITY.md) |
 
-The PHP core helpers and application starters are in [Project Seeds](https://github.com/Trawis/project-seeds).
+Applications own their authentication and starter code; the earlier Project Seeds starters are discontinued.
 
 ## Usage
 

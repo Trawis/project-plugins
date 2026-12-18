@@ -8,9 +8,9 @@
   "managed_files": {
     ".agents/conventions/css.md": "5032a8a2fca3b6133ad2df821cd07b8e8e67a0b4c499b8dbe8d07f77bf39ab8e",
     ".agents/conventions/javascript.md": "456d627c40acf56a1066abe0fcc46fbe5ad68c624962e5623039ec50ee5e7d33",
-    ".agents/conventions/php.md": "5c42d66d5dc3713a21f2809e03c64bccfd42f7590664551efd0f264750a59380",
+    ".agents/conventions/php.md": "7103d0972c9125964365f4934055ea4ae847441bbc719a3798dad895b94e77e7",
     ".agents/conventions/scripts.md": "70892ff18e66a620f3f4890a869ccbeb2149549b7a398aa347b135fddfede4d0",
-    ".agents/guidelines/ci-cd.md": "c35453304808025cca1b74a939a8b9a3771399a3afd2af8d0fd1334678986b40",
+    ".agents/guidelines/ci-cd.md": "367df8c879b6d44abd88994c21a903c1ed77118efd4b13aa58b0f49a57af5db3",
     ".agents/guidelines/documentation.md": "908d85af376abd4c7e3d3f60c389bf9db52f18c022b237d0df34bf92647d7f34",
     ".agents/guidelines/git.md": "190bfdfac890d8a776b6929370804dde96fe4a4a29f166ea66e45f63dc62c472",
     ".agents/guidelines/issues.md": "4bb8d4613b3d87e07c86d7a1cae8ec65e279bca4eed063f368caa40392f9a717",
@@ -66,7 +66,7 @@
     "docs/templates/tsd.template.md": "e5458fc3eab8778c6648f62a28ddb6e237c06bbf83191be02d09c7e165cf2c90",
     "scripts/sync-docs.py": "abf407edf42a56204c9700133b715ca10b4a03ffeb5a63cf57548b4c67040292"
   },
-  "pack_version": "7.0.6",
+  "pack_version": "7.0.7",
   "profile": "library",
   "schema_version": 2,
   "tombstones": {}

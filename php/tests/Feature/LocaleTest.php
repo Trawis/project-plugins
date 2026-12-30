@@ -107,5 +107,6 @@ final class LocaleTest extends TestCase
         // Two holidays on one day.
         self::assertSame('Dan državnosti i Tijelovo', CroatianHolidays::name(CroatianHolidays::inYear(2024)['2024-05-30']));
         self::assertSame('Božić', CroatianHolidays::name(['christmas_day']));
+        self::assertSame('Christmas Day', CroatianHolidays::name(['christmas_day'], 'en'));
     }
 }

@@ -56,12 +56,25 @@ final class CroatianHolidays
         return $days;
     }
 
-    /** @param  list<string>  $keys  the names of one day, in the chosen language */
-    public static function name(array $keys): string
+    /**
+     * The names of one day. With a language it also works before Laravel starts, for example in the installer.
+     *
+     * @param  list<string>  $keys
+     */
+    public static function name(array $keys, ?string $language = null): string
     {
-        $names = array_map(static fn (string $key): string => (string) __('base::holidays.'.$key), $keys);
+        $file = dirname(__DIR__, 2).'/lang/'.($language ?? app()->getLocale()).'/holidays.php';
+        if ($keys === [] || preg_match('~/lang/[a-z]{2}/~', $file) !== 1 || ! is_file($file)) {
+            throw new InvalidArgumentException('Unknown holiday or language.');
+        }
+        /** @var array<string, string> $texts */
+        $texts = require $file;
+        $name = $texts[array_shift($keys)];
+        foreach ($keys as $key) {
+            $name = strtr($texts['and'], [':first' => $name, ':second' => $texts[$key]]);
+        }
 
-        return (string) array_reduce($names, static fn (?string $all, string $name): string => $all === null ? $name : (string) __('base::holidays.and', ['first' => $all, 'second' => $name]));
+        return $name;
     }
 
     /** Gregorian calendar, by the method of Meeus, Jones and Butcher. */

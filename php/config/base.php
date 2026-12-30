@@ -8,4 +8,12 @@ declare(strict_types=1);
  */
 return [
     'plugins' => [],
+
+    // Cloudflare Turnstile. "attempts" limits the checks per address and form in 15 minutes.
+    'captcha' => [
+        'enabled' => false,
+        'site_key' => '',
+        'secret_key' => '',
+        'attempts' => 20,
+    ],
 ];

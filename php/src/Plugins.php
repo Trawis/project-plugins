@@ -6,13 +6,16 @@ namespace Trawis\Base;
 
 use Illuminate\Support\ServiceProvider;
 use InvalidArgumentException;
+use Trawis\Base\Captcha\CaptchaPlugin;
 
 final class Plugins
 {
     /** @return array<string, class-string<ServiceProvider>> plugin name => its service provider */
     public static function all(): array
     {
-        return [];
+        return [
+            'captcha' => CaptchaPlugin::class,
+        ];
     }
 
     /**

@@ -96,14 +96,19 @@ final class HttpTest extends TestCase
     public function test_database_errors_are_logged_without_what_people_entered(): void
     {
         $written = [];
-        Log::shouldReceive('error')->with('Database query failed.', Mockery::capture($context))->twice()->andReturnUsing(static function () use (&$written, &$context): void {
+        Log::shouldReceive('error')->with('Database query failed.', Mockery::capture($context))->times(3)->andReturnUsing(static function () use (&$written, &$context): void {
             $written[] = json_encode($context);
         });
         Route::get('/laravel', static fn () => DB::select('select * from missing where email = ?', ['ana@example.test']));
         Route::get('/pdo', static fn () => throw new RuntimeException('Saving failed', 0, new PDOException("Duplicate entry 'ana@example.test' for key 'email'")));
-        $this->get('/laravel')->assertStatus(500);
-        $this->get('/pdo')->assertStatus(500);
+        $missing = new PDOException("Table 'app.settings' doesn't exist");
+        $missing->errorInfo = ['42S02', 1146, ''];
+        Route::get('/missing-table', static fn () => throw $missing);
+        foreach (['/laravel', '/pdo', '/missing-table'] as $path) {
+            $this->get($path)->assertStatus(500);
+        }
         self::assertStringContainsString('select * from missing where email = ?', (string) $written[0]);
+        self::assertStringContainsString('app.settings', (string) $written[2]);
         self::assertStringNotContainsString('ana@example.test', implode('', $written));
     }
 

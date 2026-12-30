@@ -12,7 +12,7 @@ use Throwable;
 
 /**
  * Database errors carry what people entered: Laravel puts the bound values into the message, and the
- * database repeats a duplicate value. Only the statement, the code and the place are logged.
+ * database repeats a duplicate value. Only the statement, the code, the place and missing table or column names are logged.
  */
 final class SafeDatabaseLog
 {
@@ -25,6 +25,7 @@ final class SafeDatabaseLog
                         'exception' => $error::class,
                         'code' => $cause->getCode(),
                         'sql' => $cause instanceof QueryException ? $cause->getSql() : null,
+                        'message' => ! $cause instanceof QueryException && self::namesOnlySchema($cause) ? $cause->getMessage() : null,
                         'at' => $error->getFile().':'.$error->getLine(),
                     ], static fn (mixed $value): bool => $value !== null));
 
@@ -34,5 +35,11 @@ final class SafeDatabaseLog
 
             return true;
         });
+    }
+
+    /** A missing table (42S02) or column (42S22): the message names only that, and it usually means an unfinished upgrade. */
+    private static function namesOnlySchema(PDOException $error): bool
+    {
+        return in_array($error->errorInfo[0] ?? $error->getCode(), ['42S02', '42S22'], true);
     }
 }

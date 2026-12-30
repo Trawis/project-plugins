@@ -39,7 +39,8 @@ final class FrontController
         }
         if (! $ready) {
             $this->app->installation->unlock($lock);
-            if ($reading && ! str_starts_with($path, '/api/')) {
+            // Only pages lead to the installer. A calendar app or a script would take its page for the file it asked for.
+            if ($reading && ! str_starts_with($path, '/api/') && ! preg_match('/\.(?!php$|html$)[a-z0-9]+$/i', $path)) {
                 header('Cache-Control: no-store');
                 header('X-Robots-Tag: noindex, nofollow');
                 header('Location: /install', true, 302);

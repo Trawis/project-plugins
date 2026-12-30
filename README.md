@@ -85,6 +85,12 @@ $app = require dirname(__DIR__).'/setup/app.php';
 });
 ```
 
+```php
+// setup/Installer.php: right after an upload, OPcache can still run the index.php of an earlier version, which opens this file.
+$app = require __DIR__.'/app.php';
+(new Trawis\Base\Setup\SetupPage($app, $_SERVER))->respond();
+```
+
 The build copies `php/src/Setup` and `php/src/Settings/AppUrl.php` to `setup/base/`, so that the installer also starts while `vendor/` is incomplete.
 
 The files say what has to be done:

@@ -78,6 +78,7 @@ final class LocaleTest extends TestCase
         self::assertSame('05.01.2027.', Dates::date('2027-01-05'));
         self::assertSame('01/2027', Dates::month('2027-01-01'));
         self::assertSame('01.01.2027. 00:30', Dates::dateTime('2026-12-31 23:30:00'));
+        self::assertSame('01.01.2027.', Dates::day('2026-12-31 23:30:00'));
         // Summer and winter time: the same stored hour is shown one hour apart.
         self::assertSame('25.10.2026. 02:30', Dates::dateTime('2026-10-25 00:30:00'));
         self::assertSame('25.10.2026. 02:30', Dates::dateTime('2026-10-25T01:30:00+00:00'));
@@ -93,6 +94,7 @@ final class LocaleTest extends TestCase
         self::assertSame('—', Dates::month('2027-13'));
         foreach (['2027-02-30 10:00:00', '2027-01-01 25:00:00', 'yesterday-ish', ''] as $value) {
             self::assertSame('—', Dates::dateTime($value));
+            self::assertSame('—', Dates::day($value));
         }
     }
 

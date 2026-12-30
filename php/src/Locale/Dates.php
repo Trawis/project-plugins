@@ -34,6 +34,17 @@ final class Dates
     /** Without an offset, the text is read in the zone in which the app stores times (app.timezone). */
     public static function dateTime(mixed $value): string
     {
+        return self::instant($value, 'date_time');
+    }
+
+    /** The day of a stored time as people see it: 23:30 UTC is already the next day in Croatia. */
+    public static function day(mixed $value): string
+    {
+        return self::instant($value, 'date');
+    }
+
+    private static function instant(mixed $value, string $format): string
+    {
         $text = self::text($value);
         if ($text === '' || (preg_match('/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2})(?::(\d{2}))?)?/', $text, $m)
             && (! checkdate((int) $m[2], (int) $m[3], (int) $m[1]) || (int) ($m[4] ?? 0) > 23 || (int) ($m[5] ?? 0) > 59 || (int) ($m[6] ?? 0) > 59))) {
@@ -41,7 +52,7 @@ final class Dates
         }
         try {
             return (new DateTimeImmutable($text, new DateTimeZone((string) config('app.timezone'))))
-                ->setTimezone(new DateTimeZone((string) config('base.locale.timezone')))->format(self::format('date_time'));
+                ->setTimezone(new DateTimeZone((string) config('base.locale.timezone')))->format(self::format($format));
         } catch (Throwable) {
             return self::format('none');
         }

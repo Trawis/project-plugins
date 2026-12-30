@@ -13,7 +13,7 @@ Apps on the same kind of hosting need the same things: an installer that works w
 | Plugin | Contents | State |
 |---|---|---|
 | `captcha` | Cloudflare Turnstile check | Ready |
-| `http` | Security headers, request checks, safe error logs, error pages | Planned |
+| `http` | Security headers, request checks, safe error logs, error pages | Ready |
 | `pwa` | Manifest, service worker, push messages | Planned |
 | `locale` | Translations for PHP and JavaScript, dates, public holidays | Planned |
 | `mail` | SMTP checks, clear failure reasons, test message | Planned |

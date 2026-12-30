@@ -7,6 +7,7 @@ namespace Trawis\Base;
 use Illuminate\Support\ServiceProvider;
 use InvalidArgumentException;
 use Trawis\Base\Captcha\CaptchaPlugin;
+use Trawis\Base\Http\HttpPlugin;
 
 final class Plugins
 {
@@ -15,6 +16,7 @@ final class Plugins
     {
         return [
             'captcha' => CaptchaPlugin::class,
+            'http' => HttpPlugin::class,
         ];
     }
 

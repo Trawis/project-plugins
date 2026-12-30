@@ -5,6 +5,7 @@
 - Set up `trawis/php-base`: plugins are switched on in `config/base.php`, and an unknown name is reported.
 - Settings: read the installer's `.env` value for value, compare app addresses, and check the installer's optional features. These are plain classes that need no plugin switch, because config files and the installer use them.
 - `captcha`: check Cloudflare Turnstile answers, with a limit per address and form.
+- `http`: security headers on every response, `base.origin` and `base.json` checks for APIs, database errors logged without entered values, and error pages in the app's language.
 
 The entries below describe the older copy-in modules.
 

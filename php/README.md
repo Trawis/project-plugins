@@ -1,5 +1,7 @@
 # PHP Plugins
 
+> These are the older copy-in modules. They get no new features and are being replaced by the plugins of `trawis/php-base`, see the [main README](../README.md).
+
 Optional, framework-neutral PHP components for independent self-hosted applications.
 
 | Directory | Component |

@@ -13,6 +13,11 @@ final class FixtureInstall extends AppInstall
         return 'Testna aplikacija';
     }
 
+    public function databases(): array
+    {
+        return ['sqlite'];
+    }
+
     public function administrators(): array
     {
         return ['table' => 'people', 'password' => 'password_hash', 'where' => 'is_admin = 1'];

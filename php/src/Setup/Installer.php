@@ -210,7 +210,8 @@ final class Installer
         if ($name === '' || ! mb_check_encoding($name, 'UTF-8') || mb_strlen($name) > 100 || preg_match('/[\p{Cc}\p{Cf}]/u', $name)) {
             throw new SetupProblem('app_name');
         }
-        $driver = $input['driver'] ?? 'mysql';
+        // The form asks only a developer, who can choose.
+        $driver = ($input['driver'] ?? '') ?: $this->app->databases()[0];
         if (! in_array($driver, $this->app->databases(), true) || ($driver === 'sqlite' && ! $visitor['local'])) {
             throw new SetupProblem('database_settings');
         }

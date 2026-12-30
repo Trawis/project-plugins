@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Trawis\Base\Tests\Unit;
 
+use Dotenv\Dotenv;
 use Illuminate\Filesystem\Filesystem;
 use PDO;
 use PDOException;
@@ -226,6 +227,45 @@ final class SetupTest extends TestCase
         mkdir($this->root.'/var');
         symlink('/etc/hostname', $this->root.'/var/link');
         $this->assertProblem('move', fn () => MovedFiles::move([$this->root.'/var' => $this->root.'/storage/x']));
+    }
+
+    public function test_a_first_installation_that_stops_keeps_its_settings_and_can_be_finished(): void
+    {
+        foreach (['vendor/composer', 'database'] as $folder) {
+            mkdir($this->root.'/'.$folder, 0750, true);
+        }
+        foreach (['vendor/autoload.php', 'vendor/composer/autoload_real.php', 'vendor/composer/autoload_static.php', 'vendor/composer/installed.php'] as $file) {
+            file_put_contents($this->root.'/'.$file, '<?php');
+        }
+        file_put_contents($this->root.'/bootstrap/app.php', "<?php throw new RuntimeException('stopped');");
+        $installer = new Installer(new FixtureInstall($this->files), new SetupTexts('hr'));
+        $input = ['app_name' => 'Tim "A" $1 č', 'url' => 'https://App.example.test/', 'driver' => '', 'admin_email' => 'ana@example.test', 'admin_password' => 'dobra lozinka', 'admin_confirmation' => 'dobra lozinka'];
+        $visitor = ['url' => 'https://app.example.test', 'local' => true, 'address' => '192.0.2.1'];
+        $this->assertProblem('url', static fn () => $installer->apply(['url' => 'http://app.example.test'] + $input, $visitor));
+        $this->assertProblem('url', static fn () => $installer->apply($input, ['url' => 'https://other.example.test', 'local' => false] + $visitor));
+        $this->assertProblem('smtp', static fn () => $installer->apply(['smtp_enabled' => '1'] + $input, $visitor));
+        $this->assertProblem('captcha', static fn () => $installer->apply(['captcha_enabled' => '1'] + $input, $visitor));
+        self::assertFileDoesNotExist($this->root.'/.env');
+        $_SERVER['DB_CONNECTION'] = 'mysql';
+        try {
+            $this->assertProblem('conflict', static fn () => $installer->apply($input, $visitor));
+        } finally {
+            unset($_SERVER['DB_CONNECTION']);
+        }
+        foreach ([1, 2] as $ignored) {
+            try {
+                $installer->apply($input, $visitor);
+                self::fail('The broken app started.');
+            } catch (\RuntimeException $error) {
+                self::assertSame('stopped', $error->getMessage());
+            }
+            self::assertSame(['adopt', true, false], [$this->files->state()->mode->value, $this->files->state()->unfinished, $this->files->state()->needsBackup()]);
+            $env = Dotenv::parse((string) file_get_contents($this->root.'/.env'));
+            $key ??= $env['APP_KEY'];
+            self::assertSame(['Tim "A" $1 č', 'https://app.example.test', 'true', $key], [$env['APP_NAME'], $env['APP_URL'], $env['SESSION_SECURE_COOKIE'], $env['APP_KEY']]);
+        }
+        self::assertSame(0600, fileperms($this->root.'/.env') & 0777);
+        self::assertStringNotContainsString('dobra lozinka', (string) file_get_contents($this->root.'/.env'));
     }
 
     public function test_both_languages_have_every_text(): void

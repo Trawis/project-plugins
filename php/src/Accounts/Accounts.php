@@ -110,7 +110,7 @@ class Accounts
         DB::transaction(static function () use ($account, $hash, $action, $more): void {
             $account->forceFill([$account->getAuthPasswordName() => $hash] + $more)->save();
             DB::table('base_account_links')->where('account_id', (string) $account->getAuthIdentifier())->delete();
-            Audit::note($action, 'account', $account->getAuthIdentifier(), actorId: Auth::id() ?? $account->getAuthIdentifier());
+            Audit::note($action, 'account', $account->getAuthIdentifier(), actorId: Auth::guard(config('base.accounts.guard'))->id() ?? $account->getAuthIdentifier());
         });
     }
 

@@ -63,7 +63,9 @@ final class RecoveryController
         }
         $this->accounts->signOut();
 
-        return redirect((string) config('base.accounts.pages.sign_in'))->with('message', __($activating ? 'base::accounts.invitation.done' : 'base::accounts.recovery.done'));
+        $done = (string) __($activating ? 'base::accounts.invitation.done' : 'base::accounts.recovery.done');
+
+        return config('base.accounts.pages.redirect') ? redirect((string) config('base.accounts.pages.sign_in'))->with('message', $done) : $this->page($mode, message: $done);
     }
 
     private function page(string $mode, string $token = '', string $message = '', string $error = '', bool $form = true): Response

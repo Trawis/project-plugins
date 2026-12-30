@@ -37,7 +37,7 @@ class Invitations
                 Audit::note('invitation.send', 'account', $account->getAuthIdentifier());
             }
 
-            return $issued ? null : ($failure ?? MailFailure::Unknown);
+            return $issued ? null : ($failure ?? throw new RuntimeException('invitation_conflict'));
         });
     }
 
@@ -51,9 +51,12 @@ class Invitations
 
                 return true;
             });
+            if (! $issued) {
+                throw new RuntimeException('invitation_conflict');
+            }
             Audit::note('invitation.link', 'account', $account->getAuthIdentifier());
 
-            return $issued ? $link : throw new RuntimeException('invitation_conflict');
+            return $link;
         });
     }
 

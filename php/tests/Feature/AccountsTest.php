@@ -297,4 +297,29 @@ final class AccountsTest extends TestCase
         self::assertSame('ok', $this->signIn());
         self::assertSame(['account.activate', 'invitation.link'], array_slice(array_column((new Audit)->latest(), 'action'), 1));
     }
+
+    public function test_an_account_that_changed_while_the_message_was_sent_gets_no_link(): void
+    {
+        $person = $this->person(password: null, active: false);
+        $stale = $person->fresh() ?? $person;
+        $person->forceFill(['email' => 'nova@example.test'])->save();
+        try {
+            $this->app->make(Invitations::class)->send($stale, 'Ana');
+            self::fail('A link for the old address was stored.');
+        } catch (RuntimeException $error) {
+            self::assertSame('invitation_conflict', $error->getMessage());
+        }
+        self::assertFalse($this->app->make(AccountLinks::class)->usable(AccountLinks::INVITATION, $this->token()));
+        self::assertSame([], (new Audit)->latest());
+    }
+
+    public function test_the_page_can_confirm_a_new_password_itself(): void
+    {
+        config(['base.accounts.pages.redirect' => false]);
+        $this->person();
+        $this->app->make(Recovery::class)->request('ana@example.test');
+        $this->get('/reset-password')->assertSee('action="/reset-password"', false)->assertSee('src="/base/accounts.js"', false);
+        $this->post('/reset-password', ['token' => $this->token(), 'password' => self::PASSWORD, 'password_confirmation' => self::PASSWORD])
+            ->assertOk()->assertSee('Lozinka je promijenjena')->assertDontSee('name="password"', false)->assertSee('href="/sign-in"', false);
+    }
 }

@@ -28,10 +28,11 @@ return [
         'invitation_hours' => 24,
         // Pages for recovery and activation, shown inside this Blade layout with the sections "title" and "content". No layout, no pages.
         // "class" is added to the page's <section>, so that it looks like the app's other forms.
-        'pages' => ['layout' => null, 'class' => '', 'sign_in' => '/', 'middleware' => ['web']],
+        // "redirect" => false confirms a new password on the page itself, for a sign-in page that doesn't show the session's "message".
+        'pages' => ['layout' => null, 'class' => '', 'sign_in' => '/', 'redirect' => true, 'middleware' => ['web']],
     ],
 
-    // Log of changes made by people. Entries older than this are deleted when Audit::prune() runs.
+    // Log of changes made by people. Entries older than this are deleted when Audit::prune() runs; null keeps them all.
     'audit' => ['keep_days' => 730],
 
     // Cloudflare Turnstile. "attempts" limits the checks per address and form in 15 minutes.

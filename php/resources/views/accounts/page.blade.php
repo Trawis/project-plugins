@@ -12,10 +12,10 @@
             <p class="notice">{{ __('base::accounts.recovery.off') }}</p>
         @elseif (!$form)
             @if ($mode === 'reset')
-                <p><a href="{{ route('password.request') }}">{{ __('base::accounts.recovery.again') }}</a></p>
+                <p><a href="{{ route('password.request', absolute: false) }}">{{ __('base::accounts.recovery.again') }}</a></p>
             @endif
         @elseif ($mode === 'request')
-            <form method="post" action="{{ route('password.email') }}">
+            <form method="post" action="{{ route('password.email', absolute: false) }}">
                 @csrf
                 <label>{{ __('base::accounts.field.email') }}
                     <input type="email" name="email" maxlength="254" autocomplete="username" required></label>
@@ -26,7 +26,7 @@
                 <button type="submit">{{ __('base::accounts.button.request') }}</button>
             </form>
         @else
-            <form method="post" action="{{ route($mode === 'activate' ? 'account.activate.store' : 'password.update') }}" data-account-link>
+            <form method="post" action="{{ route($mode === 'activate' ? 'account.activate.store' : 'password.update', absolute: false) }}" data-account-link>
                 @csrf
                 @if ($token !== '')
                     <input type="hidden" name="token" value="{{ $token }}">
@@ -42,7 +42,7 @@
                     <input type="password" name="password_confirmation" minlength="8" maxlength="72" autocomplete="new-password" required></label>
                 <button type="submit">{{ __("base::accounts.button.$mode") }}</button>
             </form>
-            <script src="{{ route('base.accounts.script') }}"></script>
+            <script src="{{ route('base.accounts.script', absolute: false) }}"></script>
         @endif
         <p><a href="{{ $signIn }}">{{ __('base::accounts.back') }}</a></p>
     </section>

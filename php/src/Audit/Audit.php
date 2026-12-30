@@ -27,7 +27,7 @@ class Audit
         self::refuseSecrets($details);
         DB::table('base_audit')->insert([
             'happened_at' => now('UTC')->toDateTimeString(),
-            'actor_id' => $actorId ?? Auth::id(),
+            'actor_id' => $actorId ?? Auth::guard(config('base.accounts.guard'))->id(),
             'viewing_as' => $viewingAs,
             'action' => $action,
             'subject_type' => $subjectType === null ? null : Str::limit($subjectType, 40, ''),
@@ -64,10 +64,12 @@ class Audit
             })->all());
     }
 
-    /** Deletes entries older than "audit.keep_days". */
+    /** Deletes entries older than "audit.keep_days"; null keeps everything. */
     public function prune(): int
     {
-        return DB::table('base_audit')->where('happened_at', '<', now('UTC')->subDays((int) config('base.audit.keep_days'))->toDateTimeString())->delete();
+        $days = config('base.audit.keep_days');
+
+        return $days === null ? 0 : DB::table('base_audit')->where('happened_at', '<', now('UTC')->subDays((int) $days)->toDateTimeString())->delete();
     }
 
     /** @param  array<array-key, mixed>  $details */

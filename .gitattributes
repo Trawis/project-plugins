@@ -1,0 +1,13 @@
+# The Composer package holds only what an app needs at run time.
+* export-ignore
+/composer.json -export-ignore
+/php -export-ignore
+/php/LICENSE -export-ignore
+/php/config -export-ignore
+/php/config/** -export-ignore
+/php/lang -export-ignore
+/php/lang/** -export-ignore
+/php/resources -export-ignore
+/php/resources/** -export-ignore
+/php/src -export-ignore
+/php/src/** -export-ignore

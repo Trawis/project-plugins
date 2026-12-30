@@ -1,3 +1,8 @@
 # Python bytecode from repository scripts and tests
 __pycache__/
 *.py[cod]
+
+# Development dependencies of the package; apps lock their own versions
+/vendor/
+/composer.lock
+/.phpunit.cache/

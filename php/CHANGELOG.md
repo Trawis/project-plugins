@@ -1,6 +1,12 @@
 # Changelog
 
-## 0.1.0 - Unreleased
+## Base package, unreleased
+
+- Set up `trawis/php-base`: plugins are switched on in `config/base.php`, and an unknown name is reported.
+
+The entries below describe the older copy-in modules.
+
+## Older modules 0.1.0 - Unreleased
 
 Proposed first independent package version. Not published; publication requires separate approval.
 

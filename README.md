@@ -14,7 +14,7 @@ Apps on the same kind of hosting need the same things: an installer that works w
 |---|---|---|
 | `captcha` | Cloudflare Turnstile check | Ready |
 | `http` | Security headers, request checks, safe error logs, error pages | Ready |
-| `pwa` | Manifest, service worker, push messages | Planned |
+| `pwa` | Manifest, service worker, push messages | Ready |
 | `locale` | Translations for PHP and JavaScript, dates, public holidays | Planned |
 | `mail` | SMTP checks, clear failure reasons, test message | Planned |
 | `accounts` | Sign-in, sessions, recovery, invitations | Planned |
@@ -43,6 +43,15 @@ return [
         'secret_key' => $setting('CAPTCHA_SECRET_KEY', ''),
     ],
 ];
+```
+
+### Push subscriptions that the browser renews
+
+Set `pwa.push.renew_url`. The service worker sends the new subscription there. An app without accounts can save what proves that a subscription belongs to this browser, and gets it back as `state`:
+
+```js
+const cache = await caches.open('base-push');
+await cache.put('/base-push-state', new Response(JSON.stringify({ token })));
 ```
 
 The defaults of every plugin are in [php/config/base.php](php/config/base.php).

@@ -6,6 +6,7 @@
 - Settings: read the installer's `.env` value for value, compare app addresses, and check the installer's optional features. These are plain classes that need no plugin switch, because config files and the installer use them.
 - `captcha`: check Cloudflare Turnstile answers, with a limit per address and form.
 - `http`: security headers on every response, `base.origin` and `base.json` checks for APIs, database errors logged without entered values, and error pages in the app's language.
+- `pwa`: manifest, service worker and icons, push sending to the browser vendors' services only, and renewed subscriptions reported to the app. Needs `minishlink/web-push` for sending.
 
 The entries below describe the older copy-in modules.
 

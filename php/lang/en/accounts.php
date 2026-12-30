@@ -19,7 +19,8 @@ return [
     'recovery' => [
         'off' => 'Sending e-mail is switched off. Ask the administrator for a new password.',
         'sent' => 'If the account exists and is active, we will send you a link to set a new password.',
-        'invalid' => 'The link is not valid or has expired. Request a new one.',
+        'invalid' => 'The link is not valid or has expired.',
+        'again' => 'Request a new link',
         'done' => 'The password was changed. Sign in again.',
         'subject' => ':app – Set a new password',
         'body' => "Open this link to set a new password for :app. It works for :minutes minutes:\n:url\n\nIf you didn't ask for this, ignore the message.",

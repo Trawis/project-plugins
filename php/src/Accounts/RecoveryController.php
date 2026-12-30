@@ -51,12 +51,12 @@ final class RecoveryController
         $token = AccountLinks::token($request->input('token'));
         $invalid = (string) __($activating ? 'base::accounts.invitation.invalid' : 'base::accounts.recovery.invalid');
         if (! $this->links->usable($activating ? AccountLinks::INVITATION : AccountLinks::RECOVERY, $token)) {
-            return $this->page($mode, error: $invalid);
+            return $this->page($mode, error: $invalid, form: false);
         }
         try {
             $service = $activating ? $this->invitations->accept(...) : $this->recovery->reset(...);
             if (! $service($token, $request->input('password'), $request->input('password_confirmation'))) {
-                return $this->page($mode, error: $invalid);
+                return $this->page($mode, error: $invalid, form: false);
             }
         } catch (PasswordRefused $refused) {
             return $this->page($mode, token: $token, error: $refused->text());
@@ -66,10 +66,10 @@ final class RecoveryController
         return redirect((string) config('base.accounts.pages.sign_in'))->with('message', __($activating ? 'base::accounts.invitation.done' : 'base::accounts.recovery.done'));
     }
 
-    private function page(string $mode, string $token = '', string $message = '', string $error = ''): Response
+    private function page(string $mode, string $token = '', string $message = '', string $error = '', bool $form = true): Response
     {
         $view = View::file(dirname(__DIR__, 2).'/resources/views/accounts/page.blade.php', [
-            'layout' => (string) config('base.accounts.pages.layout'), 'mode' => $mode, 'token' => $token, 'message' => $message, 'error' => $error,
+            'layout' => (string) config('base.accounts.pages.layout'), 'mode' => $mode, 'token' => $token, 'message' => $message, 'error' => $error, 'form' => $form,
             'available' => $mode === 'activate' || $this->recovery->available(), 'siteKey' => $mode === 'request' ? $this->captcha->siteKey() : '', 'signIn' => (string) config('base.accounts.pages.sign_in'),
         ]);
 

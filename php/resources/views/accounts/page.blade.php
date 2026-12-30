@@ -10,6 +10,10 @@
             <p class="notice" role="status">{{ $message }}</p>
         @elseif (!$available)
             <p class="notice">{{ __('base::accounts.recovery.off') }}</p>
+        @elseif (!$form)
+            @if ($mode === 'reset')
+                <p><a href="{{ route('password.request') }}">{{ __('base::accounts.recovery.again') }}</a></p>
+            @endif
         @elseif ($mode === 'request')
             <form method="post" action="{{ route('password.email') }}">
                 @csrf

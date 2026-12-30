@@ -19,7 +19,8 @@ return [
     'recovery' => [
         'off' => 'Slanje e-pošte nije uključeno. Za novu lozinku obratite se administratoru.',
         'sent' => 'Ako račun postoji i aktivan je, poslat ćemo vam poveznicu za postavljanje nove lozinke.',
-        'invalid' => 'Poveznica nije valjana ili je istekla. Zatražite novu.',
+        'invalid' => 'Poveznica nije valjana ili je istekla.',
+        'again' => 'Zatraži novu poveznicu',
         'done' => 'Lozinka je promijenjena. Prijavite se ponovno.',
         'subject' => ':app – Postavljanje nove lozinke',
         'body' => "Za postavljanje nove lozinke u aplikaciji :app otvorite poveznicu. Vrijedi :minutes minuta:\n:url\n\nAko niste zatražili promjenu lozinke, zanemarite ovu poruku.",

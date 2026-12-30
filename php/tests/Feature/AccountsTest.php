@@ -211,7 +211,7 @@ final class AccountsTest extends TestCase
         $this->post('/reset-password', ['token' => ' https://app.example.test/reset-password#token='.$token.' ', 'password' => 'nova dobra lozinka', 'password_confirmation' => 'nova dobra lozinka'])->assertRedirect('/sign-in');
         $this->me()->assertUnauthorized();
         self::assertSame('ok', $this->signIn(password: 'nova dobra lozinka'));
-        $this->post('/reset-password', ['token' => $token, 'password' => 'treća dobra lozinka', 'password_confirmation' => 'treća dobra lozinka'])->assertOk()->assertSee('Poveznica nije valjana');
+        $this->post('/reset-password', ['token' => $token, 'password' => 'treća dobra lozinka', 'password_confirmation' => 'treća dobra lozinka'])->assertOk()->assertSee('Poveznica nije valjana')->assertSee('Zatraži novu poveznicu')->assertDontSee('name="password"', false);
     }
 
     public function test_recovery_never_says_whether_an_address_is_known(): void

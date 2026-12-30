@@ -1,0 +1,5 @@
+{
+    "The given data was invalid.": "Podaci nisu ispravni.",
+    "(and :count more error)": "(i još :count pogreška)",
+    "(and :count more errors)": "(i još :count pogreška)|(i još :count pogreške)|(i još :count pogrešaka)"
+}

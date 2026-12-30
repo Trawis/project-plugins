@@ -12,8 +12,7 @@ Apps on the same kind of hosting need the same things: an installer that works w
 
 | Plugin | Contents | State |
 |---|---|---|
-| `settings` | Reads `.env` exactly as written, checks options | Planned |
-| `captcha` | Cloudflare Turnstile check | Planned |
+| `captcha` | Cloudflare Turnstile check | Ready |
 | `http` | Security headers, request checks, safe error logs, error pages | Planned |
 | `pwa` | Manifest, service worker, push messages | Planned |
 | `locale` | Translations for PHP and JavaScript, dates, public holidays | Planned |
@@ -25,6 +24,28 @@ Apps on the same kind of hosting need the same things: an installer that works w
 | `status` | Status page, health check, recent errors | Planned |
 | `ui` | Theme, forms, dialogs, messages | Planned |
 | `privacy` | Privacy page, copy and removal of personal data | Planned |
+
+The classes in `Trawis\Base\Settings` need no switch. They read `.env` exactly as written and check addresses and optional features, also before Laravel starts.
+
+## Use in an app
+
+```php
+// config/base.php
+use Trawis\Base\Settings\EnvFile;
+
+$setting = EnvFile::reader(dirname(__DIR__).'/.env', static fn (string $key, mixed $default = null) => env($key, $default));
+
+return [
+    'plugins' => ['captcha'],
+    'captcha' => [
+        'enabled' => $setting('CAPTCHA_ENABLED', false),
+        'site_key' => $setting('CAPTCHA_SITE_KEY', ''),
+        'secret_key' => $setting('CAPTCHA_SECRET_KEY', ''),
+    ],
+];
+```
+
+The defaults of every plugin are in [php/config/base.php](php/config/base.php).
 
 ## Requirements
 

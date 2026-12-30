@@ -3,6 +3,8 @@
 ## Base package, unreleased
 
 - Set up `trawis/php-base`: plugins are switched on in `config/base.php`, and an unknown name is reported.
+- Settings: read the installer's `.env` value for value, compare app addresses, and check the installer's optional features. These are plain classes that need no plugin switch, because config files and the installer use them.
+- `captcha`: check Cloudflare Turnstile answers, with a limit per address and form.
 
 The entries below describe the older copy-in modules.
 

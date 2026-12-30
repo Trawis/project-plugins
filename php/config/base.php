@@ -27,7 +27,8 @@ return [
         'invitations' => false,
         'invitation_hours' => 24,
         // Pages for recovery and activation, shown inside this Blade layout with the sections "title" and "content". No layout, no pages.
-        'pages' => ['layout' => null, 'sign_in' => '/', 'middleware' => ['web']],
+        // "class" is added to the page's <section>, so that it looks like the app's other forms.
+        'pages' => ['layout' => null, 'class' => '', 'sign_in' => '/', 'middleware' => ['web']],
     ],
 
     // Log of changes made by people. Entries older than this are deleted when Audit::prune() runs.

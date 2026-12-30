@@ -24,7 +24,8 @@ $field = static fn (string $label, string $name, string $type = 'text', string $
 $tick = static fn (string $label, string $name): string => '<label class="tick"><input type="checkbox" name="'.$name.'" value="1"'.(($values[$name] ?? '') === '1' ? ' checked' : '').'> '.$t($label).'</label>';
 $mode = $state->mode;
 $done = $mode === SetupMode::Ready;
-$title = $mode->blocked() ? $mode->value.'_title' : $mode->value;
+// Installed before installation.json existed: for people that is an ordinary upgrade.
+$title = $mode->blocked() ? $mode->value.'_title' : ($mode === SetupMode::Adopt && ! $state->unfinished ? 'update' : $mode->value);
 $fresh = ! $state->configured;
 $first = $state->installed === null;
 $features = $app->features();

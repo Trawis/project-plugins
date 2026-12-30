@@ -39,7 +39,11 @@ final class CronEntry
             return $this->notReady($task, $name);
         }
         try {
-            if ($this->app->installation->state()->mode !== SetupMode::Ready) {
+            $mode = $this->app->installation->state()->mode;
+            if ($mode === SetupMode::Recovery) {
+                return $this->say($name.' failed: .env is missing or incomplete in the application root.', 5);
+            }
+            if ($mode !== SetupMode::Ready) {
                 return $this->notReady($task, $name);
             }
             require_once $this->app->installation->path('vendor/autoload.php');
@@ -47,7 +51,8 @@ final class CronEntry
             $laravel = require $this->app->installation->path('bootstrap/app.php');
             $laravel->make(Kernel::class)->bootstrap();
             $scheduler = $laravel->make(Scheduler::class);
-            $results = $task === null ? $scheduler->run() : array_filter([$scheduler->runOne($task)]);
+            // An app with one entry per task has no other place for the clean-up.
+            $results = $task === null ? $scheduler->run() : [...array_filter([$scheduler->runOne($task)]), ...$scheduler->run(['housekeeping'])];
         } catch (Throwable $error) {
             $failure = $error instanceof \PDOException ? TaskFailure::Database : TaskFailure::Other;
             error_log($name.' failed: '.$error::class.' at '.basename($error->getFile()).':'.$error->getLine());

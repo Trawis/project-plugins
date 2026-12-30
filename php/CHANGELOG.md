@@ -6,6 +6,9 @@
 - `mail`: one set of SMTP rules, plain-text messages, a test message, and a clear reason when a message can't be sent.
 - `accounts`: sign-in, sessions that end when the password or rights change, recovery of passwords, invitations and limits for attempts, on the app's own table of people. Links are kept in the new table `base_account_links`. Needs `captcha` and `mail`.
 - `audit`: a log of who changed what, in the new table `base_audit`. It refuses passwords and tokens.
+- `cron`: tasks that run as often as they should, never twice at once, with their state in the new table `base_tasks`, and hourly clean-up of expired data.
+- `status`: a page for administrators with warnings, tasks, recent errors, a test message, the change log and versions, and the public address `/health`.
+- Installer: one form for installation, upgrade and repair in every app.
 
 ## 1.0.0
 

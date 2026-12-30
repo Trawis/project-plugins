@@ -79,7 +79,7 @@ PHP 8.3 or newer and Laravel 13.
 
 ## Versions
 
-The package has one version for all plugins, published as Git tags. Nothing is released yet. See the [changelog](php/CHANGELOG.md).
+The package has one version for all plugins, published as Git tags. See the [changelog](php/CHANGELOG.md).
 
 ## Older modules
 

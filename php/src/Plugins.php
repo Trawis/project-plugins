@@ -9,10 +9,12 @@ use InvalidArgumentException;
 use Trawis\Base\Accounts\AccountsPlugin;
 use Trawis\Base\Audit\AuditPlugin;
 use Trawis\Base\Captcha\CaptchaPlugin;
+use Trawis\Base\Cron\CronPlugin;
 use Trawis\Base\Http\HttpPlugin;
 use Trawis\Base\Locale\LocalePlugin;
 use Trawis\Base\Mail\MailPlugin;
 use Trawis\Base\Pwa\PwaPlugin;
+use Trawis\Base\Status\StatusPlugin;
 
 final class Plugins
 {
@@ -23,10 +25,12 @@ final class Plugins
             'accounts' => AccountsPlugin::class,
             'audit' => AuditPlugin::class,
             'captcha' => CaptchaPlugin::class,
+            'cron' => CronPlugin::class,
             'http' => HttpPlugin::class,
             'locale' => LocalePlugin::class,
             'mail' => MailPlugin::class,
             'pwa' => PwaPlugin::class,
+            'status' => StatusPlugin::class,
         ];
     }
 

@@ -9,6 +9,27 @@ declare(strict_types=1);
 return [
     'plugins' => [],
 
+    // Sign-in, sessions, recovery of passwords and invitations, on the app's own table of people.
+    'accounts' => [
+        // Eloquent model with the column "email"; it says itself which column holds the password.
+        'model' => null,
+        'guard' => null,
+        // Only these rows are accounts, for example ['is_admin' => true].
+        'where' => [],
+        // Column that must be true to sign in.
+        'active' => 'active',
+        // A change of these columns ends the sessions, besides the password and the e-mail address.
+        'ends_session' => [],
+        // Attempts in so many minutes: per address, per address and account together, and wrong passwords per account.
+        'limits' => ['minutes' => 15, 'address' => 100, 'pair' => 5, 'account' => 20],
+        'captcha' => ['sign_in' => 'sign_in', 'recovery' => 'recovery'],
+        'recovery_minutes' => 30,
+        'invitations' => false,
+        'invitation_hours' => 24,
+        // Pages for recovery and activation, shown inside this Blade layout with the sections "title" and "content". No layout, no pages.
+        'pages' => ['layout' => null, 'sign_in' => '/', 'middleware' => ['web']],
+    ],
+
     // Log of changes made by people. Entries older than this are deleted when Audit::prune() runs.
     'audit' => ['keep_days' => 730],
 

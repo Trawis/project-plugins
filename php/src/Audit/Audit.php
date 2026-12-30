@@ -37,6 +37,18 @@ class Audit
     }
 
     /**
+     * For the plugins of the base: writes an entry only in apps that use the log.
+     *
+     * @param  array<string, mixed>  $details
+     */
+    public static function note(string $action, ?string $subjectType = null, string|int|null $subjectId = null, array $details = [], string|int|null $actorId = null): void
+    {
+        if (in_array('audit', (array) config('base.plugins'), true)) {
+            app(self::class)->record($action, $subjectType, $subjectId, $details, $actorId);
+        }
+    }
+
+    /**
      * The newest entries first.
      *
      * @return list<array{id: int, happened_at: string, actor_id: ?string, viewing_as: ?string, action: string, subject_type: ?string, subject_id: ?string, details: array<string, mixed>}>

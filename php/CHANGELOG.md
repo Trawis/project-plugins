@@ -7,6 +7,7 @@
 - `captcha`: check Cloudflare Turnstile answers, with a limit per address and form.
 - `http`: security headers on every response, `base.origin` and `base.json` checks for APIs, database errors logged without entered values, and error pages in the app's language.
 - `pwa`: manifest, service worker and icons, push sending to the browser vendors' services only, and renewed subscriptions reported to the app. Needs `minishlink/web-push` for sending.
+- `locale`: language choice, one set of texts for PHP and JavaScript, Croatian texts for Laravel's rules, dates, Croatian public holidays, and a check for missing texts.
 
 The entries below describe the older copy-in modules.
 

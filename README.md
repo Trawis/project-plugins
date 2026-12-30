@@ -15,7 +15,7 @@ Apps on the same kind of hosting need the same things: an installer that works w
 | `captcha` | Cloudflare Turnstile check | Ready |
 | `http` | Security headers, request checks, safe error logs, error pages | Ready |
 | `pwa` | Manifest, service worker, push messages | Ready |
-| `locale` | Translations for PHP and JavaScript, dates, public holidays | Planned |
+| `locale` | Translations for PHP and JavaScript, dates, public holidays | Ready |
 | `mail` | SMTP checks, clear failure reasons, test message | Planned |
 | `accounts` | Sign-in, sessions, recovery, invitations | Planned |
 | `audit` | Who changed what | Planned |
@@ -53,6 +53,19 @@ Set `pwa.push.renew_url`. The service worker sends the new subscription there. A
 const cache = await caches.open('base-push');
 await cache.put('/base-push-state', new Response(JSON.stringify({ token })));
 ```
+
+### Texts and languages
+
+Texts live in `lang/<language>/<group>.php`. List the groups that the page's JavaScript may read in `locale.browser`:
+
+```js
+import { loadTexts } from '/base/locale.js';
+
+const text = await loadTexts();
+text('ui.teams', { count: 5 });
+```
+
+Write counted texts as plain forms: `:count tim|:count tima|:count timova` in Croatian, two forms in English. PHP and JavaScript then choose the same one. In a test, `TextCheck::problems(lang_path())` returns missing texts, wrong plural forms and different placeholders.
 
 The defaults of every plugin are in [php/config/base.php](php/config/base.php).
 

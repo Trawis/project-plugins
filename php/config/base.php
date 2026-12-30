@@ -25,6 +25,17 @@ return [
         'hsts' => 'secure',
     ],
 
+    // Languages, dates and holidays.
+    'locale' => [
+        // Folders in lang/. With one language, visitors get no choice.
+        'available' => ['hr'],
+        'default' => 'hr',
+        // Times are stored in app.timezone and shown in this zone.
+        'timezone' => 'Europe/Zagreb',
+        // Text groups that the page's JavaScript may read, for example 'ui' for lang/<language>/ui.php.
+        'browser' => [],
+    ],
+
     // Installable app and push messages. The app shows the files only when "enabled" is true.
     'pwa' => [
         'enabled' => false,

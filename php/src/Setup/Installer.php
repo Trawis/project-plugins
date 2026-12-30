@@ -289,7 +289,7 @@ final class Installer
             'settings' => static fn (): bool => self::settingsWork($config),
             'encryption' => static fn (): bool => $laravel->make('encrypter')->decryptString($laravel->make('encrypter')->encryptString('probe')) === 'probe',
             'migrations' => fn (): bool => $this->migrated($laravel),
-            'tables' => fn (): bool => array_diff($this->app->tables(), array_column($laravel->make('db')->connection()->getSchemaBuilder()->getTables($laravel->make('db')->connection()->getDatabaseName()), 'name')) === [],
+            'tables' => fn (): bool => array_filter($this->app->tables(), static fn (string $table): bool => ! $laravel->make('db')->connection()->getSchemaBuilder()->hasTable($table)) === [],
             'administrator' => function () use ($laravel): bool {
                 $accounts = $this->app->administrators();
 

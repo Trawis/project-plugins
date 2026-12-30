@@ -24,4 +24,20 @@ return [
         // 'secure' sends HSTS over HTTPS only, 'always' also behind a server that hides HTTPS from PHP.
         'hsts' => 'secure',
     ],
+
+    // Installable app and push messages. The app shows the files only when "enabled" is true.
+    'pwa' => [
+        'enabled' => false,
+        'theme_color' => '#ffffff',
+        'background_color' => '#ffffff',
+        // Full paths of the PNG files.
+        'icons' => ['192' => null, '512' => null],
+        'push' => [
+            'enabled' => false,
+            'icon' => '/pwa-icon-192.png',
+            'vapid' => ['subject' => null, 'publicKey' => null, 'privateKey' => null],
+            // Where the browser reports a renewed subscription: a POST with the new subscription and the saved "state".
+            'renew_url' => null,
+        ],
+    ],
 ];

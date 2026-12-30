@@ -11,6 +11,8 @@ use Trawis\Base\Tests\TestCase;
 
 final class PluginsTest extends TestCase
 {
+    protected array $base = ['http' => ['captcha_on' => ['a', 'b']], 'pwa' => ['theme_color' => '#123456', 'push' => ['enabled' => true]]];
+
     public function test_an_app_without_plugins_gets_none(): void
     {
         self::assertSame([], config('base.plugins'));
@@ -23,5 +25,14 @@ final class PluginsTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('capcha');
         Plugins::providers(['capcha']);
+    }
+
+    public function test_an_app_writes_only_the_settings_it_changes(): void
+    {
+        self::assertSame('#123456', config('base.pwa.theme_color'));
+        self::assertTrue(config('base.pwa.push.enabled'));
+        self::assertSame('/pwa-icon-192.png', config('base.pwa.push.icon'));
+        self::assertSame(['a', 'b'], config('base.http.captcha_on'));
+        self::assertSame('secure', config('base.http.hsts'));
     }
 }

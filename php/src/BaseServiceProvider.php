@@ -26,9 +26,21 @@ final class BaseServiceProvider extends ServiceProvider
     private function mergeDefaults(): void
     {
         $config = $this->app['config'];
-        foreach (require __DIR__.'/../config/base.php' as $key => $default) {
-            $value = $config->get('base.'.$key, $default);
-            $config->set('base.'.$key, is_array($default) && ! array_is_list($default) ? array_replace($default, (array) $value) : $value);
+        $config->set('base', self::merge(require __DIR__.'/../config/base.php', (array) $config->get('base')));
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $defaults
+     * @param  array<array-key, mixed>  $values
+     * @return array<array-key, mixed>
+     */
+    private static function merge(array $defaults, array $values): array
+    {
+        foreach ($values as $key => $value) {
+            $default = $defaults[$key] ?? null;
+            $defaults[$key] = is_array($value) && is_array($default) && ! array_is_list($default) ? self::merge($default, $value) : $value;
         }
+
+        return $defaults;
     }
 }

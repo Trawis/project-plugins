@@ -19,13 +19,12 @@ Apps on the same kind of hosting need the same things: an installer that works w
 | `mail` | SMTP checks, clear failure reasons, test message | Ready |
 | `accounts` | Sign-in, sessions, recovery, invitations | Ready |
 | `audit` | Who changed what | Ready |
-| `installer` | Install, upgrade and repair in the browser | Planned |
-| `cron` | Scheduled tasks and their state | Planned |
-| `status` | Status page, health check, recent errors | Planned |
+| `cron` | Scheduled tasks and their state, clean-up of expired data | Ready |
+| `status` | Status page, health check, recent errors, test e-mail | Ready |
 | `ui` | Theme, forms, dialogs, messages | Planned |
 | `privacy` | Privacy page, copy and removal of personal data | Planned |
 
-The classes in `Trawis\Base\Settings` need no switch. They read `.env` exactly as written and check addresses and optional features, also before Laravel starts.
+Two parts need no switch, because they also work before Laravel starts: `Trawis\Base\Settings` reads `.env` exactly as written and checks addresses and optional features, and `Trawis\Base\Setup` is the installer.
 
 ## Use in an app
 
@@ -63,6 +62,59 @@ The app keeps its own table and Eloquent model. Set the model, the column that m
 - The middleware `base.signed-in` protects routes. A session ends when the password, the e-mail address or a column in `ends_session` changes.
 - The pages `/forgot-password`, `/reset-password` and `/activate` come with the plugin.
 - `Invitations` sends a link, gives a link to hand over, or sets the first password. A link that can't be sent leaves the earlier one valid.
+
+### Installer
+
+`/install` installs, finishes and upgrades the app in the browser. The app says what it needs in `setup/Install.php`, a class that extends `AppInstall`: its name, the table of administrators, how to create the first one, and the tables, pages and files that must exist afterwards.
+
+```php
+// setup/app.php
+$base = is_dir(__DIR__.'/base') ? __DIR__.'/base' : dirname(__DIR__).'/vendor/trawis/php-base/php/src';
+require_once $base.'/Setup/load.php';
+require_once __DIR__.'/Install.php';
+
+return new Install(new Trawis\Base\Setup\Installation(dirname(__DIR__)));
+```
+
+```php
+// public/index.php
+$app = require dirname(__DIR__).'/setup/app.php';
+(new Trawis\Base\Setup\FrontController($app))->run(static function (): void {
+    require __DIR__.'/../vendor/autoload.php';
+    (require __DIR__.'/../bootstrap/app.php')->handleRequest(Illuminate\Http\Request::capture());
+});
+```
+
+The build copies `php/src/Setup` and `php/src/Settings/AppUrl.php` to `setup/base/`, so that the installer also starts while `vendor/` is incomplete.
+
+The files say what has to be done:
+
+| State | When | What `/install` does |
+|---|---|---|
+| `install` | No `.env` | Checks everything, writes `.env`, creates the tables and the first administrator |
+| `adopt` | `.env` without `installation.json` | Finishes a first installation, or takes over one from before this file existed |
+| `update` | Another version or build was uploaded | Upgrades after sign-in and a confirmed backup |
+| `repair` | An upgrade stopped halfway | The same again |
+| `downgrade`, `recovery` | An older version was uploaded, or `.env` is gone | Changes nothing and says what to restore |
+| `ready` | Everything matches | Answers 404 |
+
+`MovedFiles` moves private files during an upgrade: everything is copied and compared before the first original is removed.
+
+### Scheduled tasks
+
+Each task is a class that extends `Trawis\Base\Cron\Task` with a name, a label and `run()`. List them in `cron.tasks`. One cron entry starts them all, every minute:
+
+```php
+// cron.php
+$app = require __DIR__.'/setup/app.php';
+exit((new Trawis\Base\Setup\CronEntry($app))->run());
+```
+
+A task that throws is marked as failed and the others still run. `TaskFailed` is for failures that the task explains itself.
+
+### Status page
+
+Set `status.layout` and a middleware that lets only administrators in. A class that implements `Warnings` adds the app's own warnings, and `lang/<language>/audit.php` names its actions in the change log.
 
 ### Push subscriptions that the browser renews
 

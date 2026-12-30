@@ -9,7 +9,7 @@
     "src/VERSION", "src/cron.php", "src/config/base.php", "src/app/Setup/AppInstall.php", "src/app/Domain",
     "src/app/Http/Controllers", "src/app/Http/Requests", "src/bootstrap/app.php", "src/database/migrations",
     "src/lang/hr", "src/public/index.php", "src/resources/views", "src/routes/web.php", "src/routes/api.php",
-    "src/setup/Installer.php", "src/storage", "tests/Unit", "tests/Feature", "tests/Browser", "phpunit.xml", "pint.json",
+    "src/setup/Install.php", "src/setup/app.php", "src/storage", "tests/Unit", "tests/Feature", "tests/Browser", "phpunit.xml", "pint.json",
     "phpstan.neon"
   ],
   "free_docs": ["docs/project/business/", "docs/project/designs/", "docs/releases/", "docs/templates/"]

@@ -16,8 +16,10 @@ abstract class TestCase extends \Orchestra\Testbench\TestCase
         return [BaseServiceProvider::class];
     }
 
-    protected function defineEnvironment($app): void
+    /** Runs before the providers are registered, like reading config/base.php in an app. */
+    protected function resolveApplicationConfiguration($app): void
     {
+        parent::resolveApplicationConfiguration($app);
         $app['config']->set('app.url', 'https://app.example.test');
         $app['config']->set('base', $this->base);
     }

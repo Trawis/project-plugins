@@ -1,0 +1,47 @@
+{
+    "name": "trawis/php-base",
+    "description": "Shared base for self-hosted Laravel apps, as plugins that each app switches on",
+    "type": "library",
+    "license": "MIT",
+    "require": {
+        "php": "^8.3",
+        "laravel/framework": "^13.0"
+    },
+    "require-dev": {
+        "larastan/larastan": "^3.16",
+        "laravel/pint": "^1.33",
+        "orchestra/testbench": "^11.5",
+        "phpunit/phpunit": "^12.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Trawis\\Base\\": "php/src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Trawis\\Base\\Tests\\": "php/tests/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Trawis\\Base\\BaseServiceProvider"
+            ]
+        }
+    },
+    "scripts": {
+        "format": "pint",
+        "check": [
+            "pint --test",
+            "phpstan analyse --no-progress --memory-limit=1G",
+            "phpunit"
+        ]
+    },
+    "config": {
+        "allow-plugins": false,
+        "sort-packages": true
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}

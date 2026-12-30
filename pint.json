@@ -1,0 +1,8 @@
+{
+  "preset": "laravel",
+  "rules": {
+    "declare_strict_types": true
+  },
+  "exclude": ["php/installer", "php/modules", "vendor"],
+  "notPath": ["php/tests/smoke.php", "php/tests/dependencies.php"]
+}

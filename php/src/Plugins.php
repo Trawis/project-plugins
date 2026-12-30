@@ -1,0 +1,32 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Trawis\Base;
+
+use Illuminate\Support\ServiceProvider;
+use InvalidArgumentException;
+
+final class Plugins
+{
+    /** @return array<string, class-string<ServiceProvider>> plugin name => its service provider */
+    public static function all(): array
+    {
+        return [];
+    }
+
+    /**
+     * @param  array<int, string>  $names
+     * @return list<class-string<ServiceProvider>>
+     */
+    public static function providers(array $names): array
+    {
+        $all = self::all();
+        $unknown = array_diff($names, array_keys($all));
+        if ($unknown !== []) {
+            throw new InvalidArgumentException('Unknown plugin in config/base.php: '.implode(', ', $unknown).'.');
+        }
+
+        return array_values(array_intersect_key($all, array_flip($names)));
+    }
+}

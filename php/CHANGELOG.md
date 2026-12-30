@@ -1,6 +1,8 @@
 # Changelog
 
-## Base package, unreleased
+## 1.0.0
+
+First version of the package. Its first users are MojDoktor 2.2.0 and RasporedVoznji 2.4.0.
 
 - Set up `trawis/php-base`: plugins are switched on in `config/base.php`, and an unknown name is reported.
 - Settings: read the installer's `.env` value for value, compare app addresses, and check the installer's optional features. These are plain classes that need no plugin switch, because config files and the installer use them.

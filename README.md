@@ -69,13 +69,17 @@ Write counted texts as plain forms: `:count tim|:count tima|:count timova` in Cr
 
 The defaults of every plugin are in [php/config/base.php](php/config/base.php).
 
+## Common template
+
+[`template/`](template) holds the documents and the folder structure that every app follows, with a check that lists differences. See [template/tools/README.md](template/tools/README.md).
+
 ## Requirements
 
 PHP 8.3 or newer and Laravel 13.
 
 ## Versions
 
-The package has one version for all plugins, published as Git tags. Nothing is released yet. See the [changelog](php/CHANGELOG.md).
+The package has one version for all plugins, published as Git tags. See the [changelog](php/CHANGELOG.md).
 
 ## Older modules
 

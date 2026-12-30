@@ -30,3 +30,5 @@ jobs:
       - run: composer audit --no-dev
       - name: Check what the package contains
         run: python3 php/tests/package_contents.py
+      - name: Check the common template
+        run: python3 template/tools/test_check_structure.py

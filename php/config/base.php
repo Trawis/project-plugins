@@ -16,4 +16,12 @@ return [
         'secret_key' => '',
         'attempts' => 20,
     ],
+
+    // Security headers, request checks, safe database logs and error pages.
+    'http' => [
+        // Route names of the pages that show a CAPTCHA, or ['*'] for an app with one page.
+        'captcha_on' => [],
+        // 'secure' sends HSTS over HTTPS only, 'always' also behind a server that hides HTTPS from PHP.
+        'hsts' => 'secure',
+    ],
 ];

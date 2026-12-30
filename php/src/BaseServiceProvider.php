@@ -17,6 +17,11 @@ final class BaseServiceProvider extends ServiceProvider
         }
     }
 
+    public function boot(): void
+    {
+        $this->loadTranslationsFrom(__DIR__.'/../lang', 'base');
+    }
+
     /** Laravel's mergeConfigFrom() replaces a whole plugin's settings; an app should only have to write the ones it changes. */
     private function mergeDefaults(): void
     {

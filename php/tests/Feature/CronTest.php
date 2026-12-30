@@ -14,6 +14,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
 use Throwable;
 use Trawis\Base\Cron\Scheduler;
+use Trawis\Base\Cron\TaskFailed;
 use Trawis\Base\Cron\TaskFailure;
 use Trawis\Base\Tests\Fixtures\DailyTask;
 use Trawis\Base\Tests\Fixtures\OftenTask;
@@ -47,7 +48,8 @@ final class CronTest extends TestCase
 
     public function test_each_task_runs_as_often_as_it_should(): void
     {
-        self::assertSame(['daily_task', 'often_task', 'housekeeping'], $this->ran());
+        self::assertSame(['housekeeping'], array_column((new Scheduler)->run(['housekeeping']), 'task'));
+        self::assertSame(['daily_task', 'often_task'], $this->ran());
         // Cron is never exact to the second.
         $this->travel(45)->seconds();
         self::assertSame(['often_task'], $this->ran());
@@ -66,6 +68,9 @@ final class CronTest extends TestCase
         self::assertSame(['failed', 'ok'], [$this->state('daily_task'), $this->state('often_task')]);
         self::assertNull((new Scheduler)->states()['daily_task']['succeeded_at']);
         self::assertStringNotContainsString('secret', (string) json_encode(DB::table('base_tasks')->get()));
+        Tasks::$work = ['daily_task' => static fn () => throw new TaskFailed('Izvor nije dostupan.')];
+        self::assertSame('Izvor nije dostupan.', (new Scheduler)->runOne('daily_task')?->output);
+        self::assertSame('failed', $this->state('daily_task'));
         Tasks::$work = [];
         (new Scheduler)->runOne('daily_task');
         self::assertSame('ok', $this->state('daily_task'));

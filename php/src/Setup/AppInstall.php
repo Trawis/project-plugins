@@ -91,6 +91,12 @@ abstract class AppInstall
     /** After the migrations. Must be able to run again. */
     public function afterMigrations(): void {}
 
+    /** @return list<string> files of earlier versions, from the app's root; an upload over the old folder leaves them behind */
+    public function retiredFiles(): array
+    {
+        return [];
+    }
+
     /** @return array<string, callable(): bool> further checks at the end, by their label for people */
     public function checks(): array
     {

@@ -141,6 +141,13 @@ final class Installer
         $this->app->afterMigrations();
         $this->stage = 'verification';
         $this->verify($laravel);
+        $this->stage = 'files';
+        foreach ($this->app->retiredFiles() as $file) {
+            $path = $this->files->path($file);
+            if ((is_file($path) || is_link($path)) && ! unlink($path)) {
+                throw new SetupProblem('folder', dirname($file));
+            }
+        }
 
         $this->files->write($this->files->privatePath('installation.json'), json_encode($state->package + ['applied_at' => gmdate(DATE_ATOM)], JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT)."\n");
         if (! unlink($this->files->privatePath('deployment.pending'))) {

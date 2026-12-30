@@ -28,12 +28,18 @@ class Scheduler
         return $tasks;
     }
 
-    /** @return list<TaskResult> one for each task that ran */
-    public function run(): array
+    /**
+     * @param  list<string>|null  $only  names of tasks, for apps that also do some work without cron
+     * @return list<TaskResult> one for each task that was due and ran
+     */
+    public function run(?array $only = null): array
     {
         $states = $this->rows();
         $results = [];
         foreach ($this->tasks() as $name => $task) {
+            if ($only !== null && ! in_array($name, $only, true)) {
+                continue;
+            }
             $started = $this->time($states[$name]['started_at'] ?? null);
             // Cron starts a few seconds earlier or later every time.
             if ($started === null || $started->lte(now('UTC')->subSeconds(60 * $task->everyMinutes() - 20))) {
@@ -63,7 +69,8 @@ class Scheduler
 
             return new TaskResult($name, $output);
         } catch (Throwable $error) {
-            report($error);
+            $expected = $error instanceof TaskFailed;
+            $expected || report($error);
             $failure = $task->failure($error);
             try {
                 $this->remember($name, ['finished_at' => now('UTC')->toDateTimeString(), 'failure' => $failure->value]);
@@ -71,7 +78,7 @@ class Scheduler
                 // Without a database there is nowhere to remember it; the exit code and the log still tell.
             }
 
-            return new TaskResult($name, $failure->output($task->outputName()), $failure);
+            return new TaskResult($name, $expected ? $error->getMessage() : $failure->output($task->outputName()), $failure);
         } finally {
             $lock->release();
         }

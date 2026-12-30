@@ -1,45 +1,46 @@
 # Project Plugins
 
-Optional, reusable application components that a consuming application selects and copies at development or build time. There are no runtime downloads, no dynamic plugin loading and no shared runtime service.
+The shared base for self-hosted Laravel apps that run on ordinary PHP hosting. It is one Composer package, `trawis/php-base`, with plugins that each app switches on.
 
-See the [ecosystem architecture and compatibility contract](https://github.com/Trawis/repo-seed/blob/main/docs/project/architecture.md)
-for the boundaries between Repo Seed, Project Plugins, and Project Tools.
+See the [ecosystem architecture and compatibility contract](https://github.com/Trawis/repo-seed/blob/main/docs/project/architecture.md) for the boundaries between Repo Seed, Project Plugins and Project Tools.
 
-## When to use it
+## Why
 
-Use these components when a self-hosted application needs a small, framework-neutral implementation of a common optional feature and you want to own the integration yourself. If your framework already provides an equivalent (for example a native mail adapter), you may use that instead.
+Apps on the same kind of hosting need the same things: an installer that works without SSH, sign-in, security headers, push messages, scheduled tasks. Written once, a fix reaches every app through a version update. The business part stays in each app.
 
-## Components
+## Plugins
 
-| Technology | Contents | Requirements | Docs |
-|---|---|---|---|
-| [PHP](php/) | SMTP, PWA, Web Push (requires PWA) and optional module-selection installer helpers | PHP 8.2+ (8.4 recommended); Composer in the consuming application; Python 3.10+ only to build source packs | [README](php/README.md) · [integration](php/docs/INTEGRATION.md) · [changelog](php/CHANGELOG.md) · [security](php/SECURITY.md) |
+| Plugin | Contents | State |
+|---|---|---|
+| `settings` | Reads `.env` exactly as written, checks options | Planned |
+| `captcha` | Cloudflare Turnstile check | Planned |
+| `http` | Security headers, request checks, safe error logs, error pages | Planned |
+| `pwa` | Manifest, service worker, push messages | Planned |
+| `locale` | Translations for PHP and JavaScript, dates, public holidays | Planned |
+| `mail` | SMTP checks, clear failure reasons, test message | Planned |
+| `accounts` | Sign-in, sessions, recovery, invitations | Planned |
+| `audit` | Who changed what | Planned |
+| `installer` | Install, upgrade and repair in the browser | Planned |
+| `cron` | Scheduled tasks and their state | Planned |
+| `status` | Status page, health check, recent errors | Planned |
+| `ui` | Theme, forms, dialogs, messages | Planned |
+| `privacy` | Privacy page, copy and removal of personal data | Planned |
 
-Applications own their authentication and starter code; the earlier Project Seeds starters are discontinued.
+## Requirements
 
-## Usage
+PHP 8.3 or newer and Laravel 13.
 
-1. Build a source pack with only the modules you need, for example `python3 tools/build-release.py --modules smtp,pwa` from `php/`.
-2. Verify the archive with `sha256sum -c` against its `.sha256` sidecar.
-3. Copy the selected `installer/` and `modules/` files into your application's private source tree, keeping their relative paths.
-4. Install and lock the Composer requirements listed in the pack's `modules.json`, and bundle `vendor/` in your own deployable release.
-5. Follow [php/docs/INTEGRATION.md](php/docs/INTEGRATION.md) for configuration, routes and assets.
+## Versions
 
-## Validation
+The package has one version for all plugins, published as Git tags. Nothing is released yet. See the [changelog](php/CHANGELOG.md).
 
-[.github/workflows/php.yml](.github/workflows/php.yml) lints the PHP and JavaScript, runs smoke and packaging tests on PHP 8.2 and 8.4, builds and verifies the source archive, and resolves its Composer requirements in an isolated directory. It does not send email or push notifications and does not publish anything.
+## Older modules
 
-## Versions and distribution
-
-Versions are per component, with no repository-wide version. PHP plugins: 0.1.0 (unreleased), see [php/VERSION](php/VERSION). The intended distribution is a versioned source ZIP with a SHA-256 sidecar. No releases have been published from this repository.
+[`php/installer`](php/installer) and [`php/modules`](php/modules) are the earlier copy-in modules (SMTP, PWA, Web Push). They stay until the plugins replace them and get no new features. See [php/README.md](php/README.md).
 
 ## Security
 
-See [SECURITY.md](SECURITY.md) and [php/SECURITY.md](php/SECURITY.md). The consuming application owns authorization, sessions, CSRF, storage, configuration and outbound network policy. Web Push must only send to trusted, server-configured push service hosts.
-
-## Limitations
-
-The components do not register routes, store subscriptions, schedule notifications or verify real delivery. Those remain application responsibilities. The optional installer form fragment uses Croatian labels.
+See [SECURITY.md](SECURITY.md).
 
 ## Contributing
 
@@ -47,4 +48,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Coding agents start from [AGENTS.md](AGE
 
 ## License
 
-`php/LICENSE` is MIT.
+MIT, see [php/LICENSE](php/LICENSE).

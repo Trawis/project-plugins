@@ -1,22 +1,40 @@
 # Project Plugins
 
-Optional, reusable application components selected at development or build time. Each technology directory is independent and owns its README, CHANGELOG, tests, packaging and CI workflow.
+The shared base for self-hosted Laravel apps: one Composer package, `trawis/php-base`, made of plugins that each app switches on. Its first users are MojDoktor and RasporedVoznji.
 
-## Repository rules
+## What belongs here
 
-- No runtime code downloads, dynamic plugin loading, mandatory framework or shared runtime service.
-- The consuming application owns routes, authentication, sessions, CSRF, database, installation locking, configuration persistence, outbound network policy and deployment.
-- Versions are per component (`php/VERSION`). There is no repository-wide version. No release, tag or publishing workflow without separate owner approval.
-- Documentation is English; existing Croatian setup labels are preserved.
+- Code goes into a plugin only when at least two apps use it. Business code, app names, app tables and app texts never do.
+- Use Laravel's own feature when one exists. Add an option only when two apps need it.
+- A plugin gets everything it needs from `config/base.php` or a small interface that the app implements.
+- A plugin that an app does not list adds no routes, headers, tasks or tables.
+- Tables created by a plugin start with `base_`.
+- The base never depends on an app, and apps never change the base's files.
+
+## Rules
+
+- PHP 8.3 and Laravel 13. Plugins that use the database work on MariaDB, MySQL and SQLite.
+- The installer plugin also has to work while `vendor/` is incomplete or old code is cached. It loads without Composer and clears OPcache first.
+- Nothing is downloaded or installed at run time.
+- Every text for users is in `php/lang/hr` and `php/lang/en`, with the same keys.
+- Web Push sends only to the browser vendors' services. Never accept the list from a client.
+- Never log passwords, tokens or values that people entered.
+- One version for the whole package, published as a Git tag `vX.Y.Z`. A breaking change needs a new major version and an upgrade note in the changelog. The owner approves every tag.
+- Files that apps don't need at run time stay out of the package through `.gitattributes`.
+- Documentation is in English.
 - GitHub Flow: feature branches from `main`, focused pull requests.
 
-## `php/`
+## Validation
 
-The code was extracted unchanged from the earlier PHP Seed 0.1.0 package.
+From the repository root:
 
-- Preserve PHP 8.2 compatibility, framework-neutral interfaces, the `installer/` and `modules/` relative paths, and the `PhpSeed\{Installer,Smtp,Pwa,WebPush}` namespaces. Existing consuming applications vendor these files from PHP Seed 0.1.0 and call `PhpSeed\Installer\Modules::environment()`.
-- Web Push requires PWA (`modules/web-push/module.json`). Keep that dependency enforced by `tools/build-release.py` and its tests.
-- Web Push sends only to trusted, server-configured service hosts. Never accept the allowlist from clients.
-- Composer constraints live in each `module.json`. Consumers install and lock them and bundle `vendor/` in their own deployable archives.
-- Proposed first independent version: 0.1.0, distributed as `php-plugins-v<version>[-<modules>].zip` plus its `.sha256` sidecar.
-- Validate from `php/`: `php tests/smoke.php`, `python3 -m unittest discover -s tests -v`, `python3 tools/build-release.py`. CI also resolves the archive's Composer requirements and runs `tests/dependencies.php`.
+```sh
+composer install
+composer check
+```
+
+`composer check` runs the code style check, static analysis and all tests. CI runs it on PHP 8.3 and 8.4 on `main`, on tags and when started by hand.
+
+## Older modules
+
+`php/installer/` and `php/modules/` come from PHP Seed 0.1.0. MojDoktor uses unchanged copies of them, pinned by commit. They get no new features and are removed once the plugins replace them.

@@ -3,6 +3,8 @@
 ## Unreleased
 
 - `locale`: `Dates::day()` gives the local day of a stored time.
+- `mail`: one set of SMTP rules, plain-text messages, a test message, and a clear reason when a message can't be sent.
+- `audit`: a log of who changed what, in the new table `base_audit`. It refuses passwords and tokens.
 
 ## 1.0.0
 

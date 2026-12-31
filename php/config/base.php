@@ -9,6 +9,9 @@ declare(strict_types=1);
 return [
     'plugins' => [],
 
+    // Log of changes made by people. Entries older than this are deleted when Audit::prune() runs.
+    'audit' => ['keep_days' => 730],
+
     // Cloudflare Turnstile. "attempts" limits the checks per address and form in 15 minutes.
     'captcha' => [
         'enabled' => false,

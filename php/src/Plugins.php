@@ -6,9 +6,11 @@ namespace Trawis\Base;
 
 use Illuminate\Support\ServiceProvider;
 use InvalidArgumentException;
+use Trawis\Base\Audit\AuditPlugin;
 use Trawis\Base\Captcha\CaptchaPlugin;
 use Trawis\Base\Http\HttpPlugin;
 use Trawis\Base\Locale\LocalePlugin;
+use Trawis\Base\Mail\MailPlugin;
 use Trawis\Base\Pwa\PwaPlugin;
 
 final class Plugins
@@ -17,9 +19,11 @@ final class Plugins
     public static function all(): array
     {
         return [
+            'audit' => AuditPlugin::class,
             'captcha' => CaptchaPlugin::class,
             'http' => HttpPlugin::class,
             'locale' => LocalePlugin::class,
+            'mail' => MailPlugin::class,
             'pwa' => PwaPlugin::class,
         ];
     }

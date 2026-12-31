@@ -16,9 +16,9 @@ Apps on the same kind of hosting need the same things: an installer that works w
 | `http` | Security headers, request checks, safe error logs, error pages | Ready |
 | `pwa` | Manifest, service worker, push messages | Ready |
 | `locale` | Translations for PHP and JavaScript, dates, public holidays | Ready |
-| `mail` | SMTP checks, clear failure reasons, test message | Planned |
+| `mail` | SMTP checks, clear failure reasons, test message | Ready |
 | `accounts` | Sign-in, sessions, recovery, invitations | Planned |
-| `audit` | Who changed what | Planned |
+| `audit` | Who changed what | Ready |
 | `installer` | Install, upgrade and repair in the browser | Planned |
 | `cron` | Scheduled tasks and their state | Planned |
 | `status` | Status page, health check, recent errors | Planned |

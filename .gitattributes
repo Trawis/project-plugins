@@ -5,6 +5,8 @@
 /php/LICENSE -export-ignore
 /php/config -export-ignore
 /php/config/** -export-ignore
+/php/database -export-ignore
+/php/database/** -export-ignore
 /php/lang -export-ignore
 /php/lang/** -export-ignore
 /php/resources -export-ignore

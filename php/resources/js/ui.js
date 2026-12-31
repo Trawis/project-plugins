@@ -66,7 +66,8 @@ export function dialogs(dialog, body, { opened = () => {}, leaving = () => {}, e
     pages = [];
     dialog.close();
   }
-  dialog.addEventListener('click', (event) => event.target.closest?.('[data-dialog-close]') && back());
+  // Before the page's own handlers, which may stop the event.
+  dialog.addEventListener('click', (event) => event.target.closest?.('[data-dialog-close]') && back(), true);
   dialog.addEventListener('cancel', (event) => {
     event.preventDefault();
     if (withEscape) back();

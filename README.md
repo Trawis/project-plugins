@@ -136,7 +136,7 @@ await cache.put('/base-push-state', new Response(JSON.stringify({ token })));
 Texts live in `lang/<language>/<group>.php`. List the groups that the page's JavaScript may read in `locale.browser`, and put their address into the page with `<html data-texts="{{ \Trawis\Base\Locale\BrowserTexts::url() }}">`:
 
 ```js
-import { loadTexts } from '/base/locale.js';
+import { loadTexts } from './base/locale.js';   // or '/base/locale.js' outside public/js
 
 const text = await loadTexts();
 text('ui.teams', { count: 5 });
@@ -155,8 +155,24 @@ Put the theme into `<head>`, before the styles:
 
 `<html data-theme="light|dark">` then always says what is shown. A button with `data-theme-toggle` changes it, and so does a `<select data-theme-select>` with the values `auto`, `light` and `dark`.
 
+The app's own modules live in `public/js`. Their address holds a version that changes with any of them, so browsers keep them, and imports between them are relative:
+
+```blade
+@foreach (\Trawis\Base\Ui\Modules::all() as $module)
+    <link rel="modulepreload" href="{{ $module }}">
+@endforeach
+<script type="module" src="{{ \Trawis\Base\Ui\Modules::url('app.js') }}"></script>
+```
+
+This works without further settings. With these lines in `public/.htaccess`, before the rule for `index.php`, Apache sends the app's modules without starting PHP:
+
+```apache
+RewriteRule ^js/[0-9a-f]{16}/([a-z0-9-]+\.js)$ js/$1 [E=VERSIONED:1,L]
+Header always set Cache-Control "public, max-age=31536000, immutable" env=REDIRECT_VERSIONED
+```
+
 ```js
-import { dialogs, html, requests, toast } from '/base/ui.js';
+import { dialogs, html, requests, toast } from './base/ui.js';
 
 const api = requests({ text });
 const pages = dialogs(document.querySelector('dialog'), document.querySelector('#dialog-body'));

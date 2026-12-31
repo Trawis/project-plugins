@@ -142,7 +142,7 @@ const text = await loadTexts();
 text('ui.teams', { count: 5 });
 ```
 
-Write counted texts as plain forms: `:count tim|:count tima|:count timova` in Croatian, two forms in English. PHP and JavaScript then choose the same one. In a test, `TextCheck::problems(lang_path())` returns missing texts, wrong plural forms and different placeholders.
+Write counted texts as plain forms: `:count tim|:count tima|:count timova` in Croatian, two forms in English. PHP and JavaScript then choose the same one. In a test, `TextCheck::problems(lang_path())` returns missing texts, wrong plural forms and different placeholders. `TextCheck::usage()` returns keys in the code that don't exist and texts that nothing uses.
 
 ### Page
 

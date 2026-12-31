@@ -176,8 +176,8 @@ import { dialogs, html, requests, toast } from './base/ui.js';
 
 const api = requests({ text });
 const pages = dialogs(document.querySelector('dialog'), document.querySelector('#dialog-body'));
-pages.open(html`<h2>${ride.name}</h2>`);       // the name is shown as text, whatever it holds
-await api('/api/rides', { body: { day } }).then(() => toast(text('ui.saved')), (error) => toast(error.message));
+pages.open(html`<h2>${note.title}</h2>`);       // the title is shown as text, whatever it holds
+await api('/api/notes', { body: { day } }).then(() => toast(text('ui.saved')), (error) => toast(error.message));
 ```
 
 Add `base::ui` to `locale.browser`, because these parts need its texts.
@@ -190,7 +190,7 @@ Every failed request gets the same answer:
 { "code": "invalid", "message": "Text for people", "errors": { "day": ["Text for people"] } }
 ```
 
-Programs decide by `code`; `errors` is there only when single fields are wrong. The plugin answers this way for the addresses in `http.api` and for every request that asks for JSON. The app's own failures use `RequestRefused::because(409, 'ride_locked')` with a text in `lang/<language>/errors.php`, or `ApiErrors::response()`.
+Programs decide by `code`; `errors` is there only when single fields are wrong. The plugin answers this way for the addresses in `http.api` and for every request that asks for JSON. The app's own failures use `RequestRefused::because(409, 'note_locked')` with a text in `lang/<language>/errors.php`, or `ApiErrors::response()`.
 
 The defaults of every plugin are in [php/config/base.php](php/config/base.php).
 

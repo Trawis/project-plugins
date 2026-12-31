@@ -59,6 +59,10 @@ final class TextCheck
         foreach ($files as $file) {
             preg_match_all('/([\'"`])((?:'.implode('|', array_map(preg_quote(...), $groups)).')\.[a-z0-9_.]*)(\1|\{|\$)/', (string) file_get_contents($file), $found, PREG_SET_ORDER);
             foreach ($found as [, $quote, $key, $end]) {
+                // Names of files, such as "ui.css", look the same.
+                if (in_array(pathinfo($key, PATHINFO_EXTENSION), ['css', 'js', 'json', 'php'], true)) {
+                    continue;
+                }
                 $whole = $end === $quote && ! str_ends_with($key, '.');
                 $matches = array_filter(array_keys($texts), static fn (string $text): bool => $whole ? $text === $key || str_starts_with($text, $key.'.') : str_starts_with($text, $key));
                 if ($matches === []) {

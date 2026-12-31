@@ -21,8 +21,10 @@ export function translator(texts, language) {
   };
 }
 
+/** Reads the address from <html data-texts="…">, which the browser keeps until a text changes. */
 export async function loadTexts(language = document.documentElement.lang) {
-  const response = await fetch(`/base/texts/${encodeURIComponent(language)}.json`, { credentials: 'same-origin' });
+  const address = document.documentElement.dataset.texts ?? `/base/texts/${encodeURIComponent(language)}.json`;
+  const response = await fetch(address, { credentials: 'same-origin' });
   if (!response.ok) throw new Error('Texts could not be loaded.');
   return translator(await response.json(), language);
 }

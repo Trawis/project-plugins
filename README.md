@@ -133,7 +133,7 @@ await cache.put('/base-push-state', new Response(JSON.stringify({ token })));
 
 ### Texts and languages
 
-Texts live in `lang/<language>/<group>.php`. List the groups that the page's JavaScript may read in `locale.browser`:
+Texts live in `lang/<language>/<group>.php`. List the groups that the page's JavaScript may read in `locale.browser`, and put their address into the page with `<html data-texts="{{ \Trawis\Base\Locale\BrowserTexts::url() }}">`:
 
 ```js
 import { loadTexts } from '/base/locale.js';

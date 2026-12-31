@@ -57,7 +57,7 @@ final class TextCheck
         }
         $problems = [];
         foreach ($files as $file) {
-            preg_match_all('/([\'"`])((?:'.implode('|', array_map(preg_quote(...), $groups)).')\.[a-z0-9_.]*)(\1|\{|\$)/', (string) file_get_contents($file), $found, PREG_SET_ORDER);
+            preg_match_all('/([\'"`])((?:'.implode('|', array_map(preg_quote(...), $groups)).')\.[A-Za-z0-9_.-]*)(\1|\{|\$)/', (string) file_get_contents($file), $found, PREG_SET_ORDER);
             foreach ($found as [, $quote, $key, $end]) {
                 // Names of files, such as "ui.css", look the same.
                 if (in_array(pathinfo($key, PATHINFO_EXTENSION), ['css', 'js', 'json', 'php'], true)) {

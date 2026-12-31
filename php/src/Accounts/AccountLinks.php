@@ -77,9 +77,10 @@ class AccountLinks
         return $account !== null && hash_equals((string) $link->stamp, self::stamp($account)) ? $account : null;
     }
 
+    /** Expired invitations stay, one per account, so that administrators see which people never answered. */
     public function prune(): int
     {
-        return DB::table('base_account_links')->where('expires_at', '<', now('UTC')->toDateTimeString())->delete();
+        return DB::table('base_account_links')->where('purpose', self::RECOVERY)->where('expires_at', '<', now('UTC')->toDateTimeString())->delete();
     }
 
     /** Both apps used this formula before the base, so their earlier links can be taken over. */

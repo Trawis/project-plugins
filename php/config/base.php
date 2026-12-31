@@ -43,6 +43,9 @@ return [
         'attempts' => 20,
     ],
 
+    // Scheduled work: classes that extend Trawis\Base\Cron\Task, in the order in which they run.
+    'cron' => ['tasks' => []],
+
     // Security headers, request checks, safe database logs and error pages.
     'http' => [
         // Route names of the pages that show a CAPTCHA, or ['*'] for an app with one page.
@@ -76,5 +79,19 @@ return [
             // Where the browser reports a renewed subscription: a POST with the new subscription and the saved "state".
             'renew_url' => null,
         ],
+    ],
+
+    // Status page for administrators: warnings, tasks, recent errors, test e-mail, change log and versions.
+    'status' => [
+        // Shown inside this Blade layout with the sections "title" and "content". No layout, no page.
+        'layout' => null,
+        'class' => '',
+        'path' => '/admin/status',
+        // Must let only administrators in.
+        'middleware' => ['web'],
+        // Public address that answers {"status":"ok"} while the app and its database work; null for none.
+        'health' => '/health',
+        // Class that implements Trawis\Base\Status\Warnings, for the app's own warnings.
+        'warnings' => null,
     ],
 ];

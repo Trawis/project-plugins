@@ -1,6 +1,6 @@
 # Project Plugins
 
-The shared base for self-hosted Laravel apps: one Composer package, `trawis/php-base`, made of plugins that each app switches on. Its first users are MojDoktor and RasporedVoznji.
+The shared base for self-hosted Laravel apps: one Composer package, `trawis/php-base`, made of plugins that each app switches on.
 
 ## What belongs here
 
@@ -9,6 +9,7 @@ The shared base for self-hosted Laravel apps: one Composer package, `trawis/php-
 - A plugin gets everything it needs from `config/base.php` or a small interface that the app implements.
 - A plugin that an app does not list adds no routes, headers, tasks or tables.
 - Tables created by a plugin start with `base_`.
+- This repository is public. Files, commits, issues and pull requests never name the apps that use it or describe them. Examples and tests use made-up data.
 - The base never depends on an app, and apps never change the base's files.
 
 ## Rules
@@ -37,4 +38,4 @@ composer check
 
 ## Older modules
 
-`php/installer/` and `php/modules/` come from PHP Seed 0.1.0. MojDoktor uses unchanged copies of them, pinned by commit. They get no new features and are removed once the plugins replace them.
+`php/installer/` and `php/modules/` come from PHP Seed 0.1.0. They get no new features and are removed once the plugins replace them.

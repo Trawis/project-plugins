@@ -43,9 +43,8 @@ final class ApiErrors
     public static function answer(Throwable $error): JsonResponse
     {
         if ($error instanceof ValidationException) {
-            $errors = $error->errors();
-
-            return self::response($error->status, 'invalid', $errors, message: array_values($errors)[0][0] ?? null);
+            // Laravel's summary: the first message, and how many more there are.
+            return self::response($error->status, 'invalid', $error->errors(), message: $error->getMessage());
         }
         if ($error instanceof RequestRefused) {
             return self::response($error->getStatusCode(), $error->getMessage(), headers: $error->getHeaders());

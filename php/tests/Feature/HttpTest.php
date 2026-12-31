@@ -155,7 +155,7 @@ final class HttpTest extends TestCase
         config(['base.http.api' => ['api/*']]);
         $response = $this->post('/api/checked', ['day' => 'x'])->assertStatus(422)->assertJsonPath('code', 'invalid');
         self::assertSame(['day', 'name'], array_keys((array) $response->json('errors')));
-        self::assertSame($response->json('errors.day.0'), $response->json('message'));
+        self::assertStringStartsWith((string) $response->json('errors.day.0'), (string) $response->json('message'));
     }
 
     public function test_the_text_of_the_app_comes_first(): void

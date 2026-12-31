@@ -79,10 +79,10 @@ class Accounts
     }
 
     /** The signed-in account, or null when the session ended or the account changed since. */
-    public function current(): ?Authenticatable
+    public function current(): (Model&Authenticatable)|null
     {
         $account = $this->guard()->user();
-        if ($account === null) {
+        if (! $account instanceof Model) {
             return null;
         }
         $stamp = session()->get(self::STAMP);

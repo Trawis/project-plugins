@@ -40,4 +40,20 @@ final class TextCheckTest extends TestCase
             'ui.name: en and hr use different placeholders',
         ], $problems);
     }
+
+    public function test_the_code_uses_every_text_and_no_unknown_one(): void
+    {
+        $folder = sys_get_temp_dir().'/text-usage-'.bin2hex(random_bytes(4));
+        mkdir($folder.'/hr', 0700, true);
+        file_put_contents($folder.'/hr/ui.php', "<?php return ['used' => 'a', 'list' => ['one' => 'b', 'two' => 'c'], 'old' => 'd', 'parts' => ['x' => 'e'], 'shell' => 'f'];");
+        file_put_contents($folder.'/page.js', "t('ui.used'); t('ui.used.more'); t(`ui.list.\${name}`); t('ui.parts.' + x); location = 'ui.example';");
+        file_put_contents($folder.'/view.php', "{{ __('ui.shell') }}");
+        try {
+            self::assertSame(['page.js: unknown text ui.used.more', 'page.js: unknown text ui.example', 'unused text ui.old'], TextCheck::usage($folder, 'hr', [$folder.'/page.js', $folder.'/view.php'], ['ui']));
+        } finally {
+            array_map(unlink(...), [$folder.'/hr/ui.php', $folder.'/page.js', $folder.'/view.php']);
+            rmdir($folder.'/hr');
+            rmdir($folder);
+        }
+    }
 }

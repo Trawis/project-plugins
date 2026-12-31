@@ -11,4 +11,6 @@ return [
     'invitation_send' => 'Slanje pozivnice',
     'invitation_link' => 'Izdavanje poveznice za aktivaciju',
     'account_activate' => 'Aktivacija računa',
+    'privacy_copy' => 'Preuzeta kopija osobnih podataka',
+    'privacy_remove' => 'Uklonjeni osobni podaci',
 ];

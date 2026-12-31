@@ -11,4 +11,6 @@ return [
     'invitation_send' => 'Sent an invitation',
     'invitation_link' => 'Issued an activation link',
     'account_activate' => 'Activated an account',
+    'privacy_copy' => 'Downloaded a copy of personal data',
+    'privacy_remove' => 'Removed personal data',
 ];

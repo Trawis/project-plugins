@@ -22,7 +22,7 @@ Apps on the same kind of hosting need the same things: an installer that works w
 | `cron` | Scheduled tasks and their state, clean-up of expired data | Ready |
 | `status` | Status page, health check, recent errors, test e-mail | Ready |
 | `ui` | Theme, dialogs, messages, requests, text that is safe by default | Ready |
-| `privacy` | Privacy page, copy and removal of personal data | Planned |
+| `privacy` | Privacy page, copy and removal of personal data | Ready |
 
 Two parts need no switch, because they also work before Laravel starts: `Trawis\Base\Settings` reads `.env` exactly as written and checks addresses and optional features, and `Trawis\Base\Setup` is the installer.
 
@@ -175,6 +175,14 @@ Every failed request gets the same answer:
 ```
 
 Programs decide by `code`; `errors` is there only when single fields are wrong. The plugin answers this way for the addresses in `http.api` and for every request that asks for JSON. The app's own failures use `RequestRefused::because(409, 'ride_locked')` with a text in `lang/<language>/errors.php`, or `ApiErrors::response()`.
+
+### Privacy
+
+`privacy.notice` is a class that extends `Trawis\Base\Privacy\Notice`. It lists the details that only the operator knows and the sections of the page. The page is a draft until every detail is filled in; `missing()` names the settings, so an app can keep a feature off until then.
+
+`privacy.data` is a class that implements `Trawis\Base\Privacy\PersonalData`, with everything the app stores about one account. `PersonalDataRequests::copy()` gives it to the person as a file. `PersonalDataRequests::remove()` clears it, together with the account's links and the details about it in the change log. The app decides who may call them, and writes the removal so that records others need stay without the name.
+
+Backups still hold the data. Say in the notice how long they are kept.
 
 The defaults of every plugin are in [php/config/base.php](php/config/base.php).
 

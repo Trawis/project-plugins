@@ -67,6 +67,21 @@ return [
         'browser' => [],
     ],
 
+    // Privacy notice, and copy and removal of a person's data.
+    'privacy' => [
+        // Class that extends Trawis\Base\Privacy\Notice.
+        'notice' => null,
+        // What only the operator knows, for example ['controller' => …, 'contact' => …], usually from .env.
+        'details' => [],
+        // Shown inside this Blade layout with the sections "title" and "content". No layout, no page.
+        'layout' => null,
+        'class' => '',
+        'path' => '/privacy',
+        'middleware' => [],
+        // Class that implements Trawis\Base\Privacy\PersonalData.
+        'data' => null,
+    ],
+
     // Installable app and push messages. The app shows the files only when "enabled" is true.
     'pwa' => [
         'enabled' => false,

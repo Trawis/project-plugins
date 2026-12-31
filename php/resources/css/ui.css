@@ -1,0 +1,46 @@
+/* Shared parts in the app's own colours. The app sets these variables, light and dark; the values here are only for a missing one. */
+.base-toast {
+  position: fixed;
+  inset: auto 16px max(24px, env(safe-area-inset-bottom)) 16px;
+  width: fit-content;
+  max-width: min(480px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 12px 18px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--ink, CanvasText);
+  color: var(--surface, Canvas);
+  box-shadow: 0 8px 30px #0004;
+  overflow-wrap: anywhere;
+}
+.base-toast:empty {
+  opacity: 0;
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.skip-link {
+  position: fixed;
+  z-index: 100;
+  left: 12px;
+  top: -100px;
+  padding: 10px 16px;
+  border: 2px solid var(--accent, LinkText);
+  border-radius: 8px;
+  background: var(--surface, Canvas);
+}
+.skip-link:focus {
+  top: 12px;
+}
+:where(a, button, input, select, textarea, summary, [tabindex='0']):focus-visible {
+  outline: 3px solid var(--focus, Highlight);
+  outline-offset: 2px;
+}
+[hidden] {
+  display: none !important;
+}

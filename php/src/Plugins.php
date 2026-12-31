@@ -15,6 +15,7 @@ use Trawis\Base\Locale\LocalePlugin;
 use Trawis\Base\Mail\MailPlugin;
 use Trawis\Base\Pwa\PwaPlugin;
 use Trawis\Base\Status\StatusPlugin;
+use Trawis\Base\Ui\UiPlugin;
 
 final class Plugins
 {
@@ -31,6 +32,7 @@ final class Plugins
             'mail' => MailPlugin::class,
             'pwa' => PwaPlugin::class,
             'status' => StatusPlugin::class,
+            'ui' => UiPlugin::class,
         ];
     }
 

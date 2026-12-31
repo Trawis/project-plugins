@@ -52,6 +52,8 @@ return [
         'captcha_on' => [],
         // 'secure' sends HSTS over HTTPS only, 'always' also behind a server that hides HTTPS from PHP.
         'hsts' => 'secure',
+        // Addresses whose errors are always JSON, for example ['api/*']. Other requests get JSON when they ask for it.
+        'api' => [],
     ],
 
     // Languages, dates and holidays.
@@ -93,5 +95,13 @@ return [
         'health' => '/health',
         // Class that implements Trawis\Base\Status\Warnings, for the app's own warnings.
         'warnings' => null,
+    ],
+
+    // Theme, dialogs, messages and requests of the page.
+    'ui' => [
+        // Name under which the browser remembers the chosen theme.
+        'theme_key' => 'theme',
+        // Colour of the browser's own bar, for pages with <meta name="theme-color">.
+        'browser_bar' => ['light' => '#ffffff', 'dark' => '#000000'],
     ],
 ];

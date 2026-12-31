@@ -13,7 +13,7 @@ Apps on the same kind of hosting need the same things: an installer that works w
 | Plugin | Contents | State |
 |---|---|---|
 | `captcha` | Cloudflare Turnstile check | Ready |
-| `http` | Security headers, request checks, safe error logs, error pages | Ready |
+| `http` | Security headers, request checks, safe error logs, error pages, one error format | Ready |
 | `pwa` | Manifest, service worker, push messages | Ready |
 | `locale` | Translations for PHP and JavaScript, dates, public holidays | Ready |
 | `mail` | SMTP checks, clear failure reasons, test message | Ready |
@@ -21,7 +21,7 @@ Apps on the same kind of hosting need the same things: an installer that works w
 | `audit` | Who changed what | Ready |
 | `cron` | Scheduled tasks and their state, clean-up of expired data | Ready |
 | `status` | Status page, health check, recent errors, test e-mail | Ready |
-| `ui` | Theme, forms, dialogs, messages | Planned |
+| `ui` | Theme, dialogs, messages, requests, text that is safe by default | Ready |
 | `privacy` | Privacy page, copy and removal of personal data | Planned |
 
 Two parts need no switch, because they also work before Laravel starts: `Trawis\Base\Settings` reads `.env` exactly as written and checks addresses and optional features, and `Trawis\Base\Setup` is the installer.
@@ -133,16 +133,64 @@ await cache.put('/base-push-state', new Response(JSON.stringify({ token })));
 
 ### Texts and languages
 
-Texts live in `lang/<language>/<group>.php`. List the groups that the page's JavaScript may read in `locale.browser`:
+Texts live in `lang/<language>/<group>.php`. List the groups that the page's JavaScript may read in `locale.browser`, and put their address into the page with `<html data-texts="{{ \Trawis\Base\Locale\BrowserTexts::url() }}">`:
 
 ```js
-import { loadTexts } from '/base/locale.js';
+import { loadTexts } from './base/locale.js';   // or '/base/locale.js' outside public/js
 
 const text = await loadTexts();
 text('ui.teams', { count: 5 });
 ```
 
-Write counted texts as plain forms: `:count tim|:count tima|:count timova` in Croatian, two forms in English. PHP and JavaScript then choose the same one. In a test, `TextCheck::problems(lang_path())` returns missing texts, wrong plural forms and different placeholders.
+Write counted texts as plain forms: `:count tim|:count tima|:count timova` in Croatian, two forms in English. PHP and JavaScript then choose the same one. In a test, `TextCheck::problems(lang_path())` returns missing texts, wrong plural forms and different placeholders. `TextCheck::usage()` returns keys in the code that don't exist and texts that nothing uses.
+
+### Page
+
+Put the theme into `<head>`, before the styles:
+
+```blade
+<script src="{{ \Trawis\Base\Ui\Assets::url('theme.js') }}"></script>
+<link rel="stylesheet" href="{{ \Trawis\Base\Ui\Assets::url('ui.css') }}">
+```
+
+`<html data-theme="light|dark">` then always says what is shown. A button with `data-theme-toggle` changes it, and so does a `<select data-theme-select>` with the values `auto`, `light` and `dark`.
+
+The app's own modules live in `public/js`. Their address holds a version that changes with any of them, so browsers keep them, and imports between them are relative:
+
+```blade
+@foreach (\Trawis\Base\Ui\Modules::all() as $module)
+    <link rel="modulepreload" href="{{ $module }}">
+@endforeach
+<script type="module" src="{{ \Trawis\Base\Ui\Modules::url('app.js') }}"></script>
+```
+
+This works without further settings. With these lines in `public/.htaccess`, before the rule for `index.php`, Apache sends the app's modules without starting PHP:
+
+```apache
+RewriteRule ^js/[0-9a-f]{16}/([a-z0-9-]+\.js)$ js/$1 [E=VERSIONED:1,L]
+Header always set Cache-Control "public, max-age=31536000, immutable" env=REDIRECT_VERSIONED
+```
+
+```js
+import { dialogs, html, requests, toast } from './base/ui.js';
+
+const api = requests({ text });
+const pages = dialogs(document.querySelector('dialog'), document.querySelector('#dialog-body'));
+pages.open(html`<h2>${note.title}</h2>`);       // the title is shown as text, whatever it holds
+await api('/api/notes', { body: { day } }).then(() => toast(text('ui.saved')), (error) => toast(error.message));
+```
+
+Add `base::ui` to `locale.browser`, because these parts need its texts.
+
+### Errors of the API
+
+Every failed request gets the same answer:
+
+```json
+{ "code": "invalid", "message": "Text for people", "errors": { "day": ["Text for people"] } }
+```
+
+Programs decide by `code`; `errors` is there only when single fields are wrong. The plugin answers this way for the addresses in `http.api` and for every request that asks for JSON. The app's own failures use `RequestRefused::because(409, 'note_locked')` with a text in `lang/<language>/errors.php`, or `ApiErrors::response()`.
 
 The defaults of every plugin are in [php/config/base.php](php/config/base.php).
 

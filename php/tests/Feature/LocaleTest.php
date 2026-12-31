@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Translation\Translator;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Trawis\Base\Locale\BrowserTexts;
 use Trawis\Base\Locale\CroatianHolidays;
 use Trawis\Base\Locale\Dates;
 use Trawis\Base\Tests\TestCase;
@@ -56,6 +57,15 @@ final class LocaleTest extends TestCase
         $this->get('/base/texts/hr.json', ['If-None-Match' => $response->headers->get('ETag')])->assertStatus(304);
         $this->get('/base/texts/de.json')->assertNotFound();
         $this->get('/base/locale.js')->assertOk()->assertSee('export function translator', false);
+    }
+
+    public function test_the_address_of_the_texts_changes_with_them(): void
+    {
+        $address = BrowserTexts::url('hr');
+        self::assertStringContainsString('immutable', (string) $this->get($address)->assertOk()->headers->get('Cache-Control'));
+        app('translator')->addLines(['ui.new' => 'Novo'], 'hr');
+        self::assertNotSame($address, BrowserTexts::url('hr'));
+        self::assertStringNotContainsString('immutable', (string) $this->get($address)->assertOk()->headers->get('Cache-Control'));
     }
 
     public function test_laravel_rules_speak_croatian_and_every_rule_is_translated(): void

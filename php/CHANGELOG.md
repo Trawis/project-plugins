@@ -10,6 +10,7 @@
 - `status`: a page for administrators with warnings, tasks, recent errors, a test message, the change log and versions, and the public address `/health`.
 - Installer: one form for installation, upgrade and repair in every app.
 - `http`: one format for every failed API request, with a code for the program and a text for people.
+- `privacy`: a public notice that is a draft until the operator's details are filled in, a copy of a person's data, and its removal.
 - `ui`: light and dark theme, dialogs with a way back, short messages, requests, and HTML that shows every value as text.
 
 ## 1.0.0

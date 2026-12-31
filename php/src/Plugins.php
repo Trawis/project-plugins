@@ -13,6 +13,7 @@ use Trawis\Base\Cron\CronPlugin;
 use Trawis\Base\Http\HttpPlugin;
 use Trawis\Base\Locale\LocalePlugin;
 use Trawis\Base\Mail\MailPlugin;
+use Trawis\Base\Privacy\PrivacyPlugin;
 use Trawis\Base\Pwa\PwaPlugin;
 use Trawis\Base\Status\StatusPlugin;
 use Trawis\Base\Ui\UiPlugin;
@@ -30,6 +31,7 @@ final class Plugins
             'http' => HttpPlugin::class,
             'locale' => LocalePlugin::class,
             'mail' => MailPlugin::class,
+            'privacy' => PrivacyPlugin::class,
             'pwa' => PwaPlugin::class,
             'status' => StatusPlugin::class,
             'ui' => UiPlugin::class,

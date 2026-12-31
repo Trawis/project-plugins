@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `locale`: `Dates::day()` gives the local day of a stored time.
+
 ## 1.0.0
 
 First version of the package.

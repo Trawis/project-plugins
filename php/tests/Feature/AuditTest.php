@@ -23,10 +23,10 @@ final class AuditTest extends TestCase
         config(['app.timezone' => 'Europe/Zagreb']);
         $this->travelTo('2027-01-05 10:00:00');
         $this->actingAs((new User)->forceFill(['id' => 7]));
-        (new Audit)->record('team.hide', 'team', '1010000-0000001', ['name' => 'Tim č']);
+        (new Audit)->record('note.hide', 'note', 'n-1', ['name' => 'Bilješka č']);
         (new Audit)->record('settings.change', viewingAs: 9);
         [$second, $first] = (new Audit)->latest();
-        self::assertSame(['team.hide', 'team', '1010000-0000001', '7', ['name' => 'Tim č']], [$first['action'], $first['subject_type'], $first['subject_id'], (string) $first['actor_id'], $first['details']]);
+        self::assertSame(['note.hide', 'note', 'n-1', '7', ['name' => 'Bilješka č']], [$first['action'], $first['subject_type'], $first['subject_id'], (string) $first['actor_id'], $first['details']]);
         self::assertSame(['9', []], [(string) $second['viewing_as'], $second['details']]);
         self::assertSame('2027-01-05 10:00:00', $first['happened_at']);
         self::assertSame([$first['id']], array_column((new Audit)->latest(10, $second['id']), 'id'));
@@ -49,7 +49,7 @@ final class AuditTest extends TestCase
     {
         try {
             DB::transaction(static function (): void {
-                (new Audit)->record('team.hide');
+                (new Audit)->record('note.hide');
                 throw new RuntimeException('failed');
             });
         } catch (RuntimeException) {

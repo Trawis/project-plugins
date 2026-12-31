@@ -87,10 +87,10 @@ final class StatusTest extends TestCase
     {
         DB::statement('CREATE TABLE people (id varchar(36), email varchar(100), password_hash varchar(255), is_active int)');
         DB::table('people')->insert([['id' => 'a', 'email' => 'ana@example.test'], ['id' => 'i', 'email' => 'ivo@example.test']]);
-        $this->app['translator']->addLines(['audit.team_hide' => 'Skrivanje tima'], 'hr');
-        (new Audit)->record('team.hide', 'team', '7', ['name' => 'Tim 7'], 'a', 'i');
+        $this->app['translator']->addLines(['audit.note_hide' => 'Skrivanje bilješke'], 'hr');
+        (new Audit)->record('note.hide', 'note', '7', ['name' => 'Bilješka 7'], 'a', 'i');
         (new Audit)->record('password.set', 'account', 'i', [], 'gone');
-        $this->get('/admin/status')->assertOk()->assertSeeInOrder(['#gone', 'Postavljanje lozinke drugom računu', 'ivo@example.test', 'ana@example.test → ivo@example.test', 'Skrivanje tima', 'Tim 7']);
+        $this->get('/admin/status')->assertOk()->assertSeeInOrder(['#gone', 'Postavljanje lozinke drugom računu', 'ivo@example.test', 'ana@example.test → ivo@example.test', 'Skrivanje bilješke', 'Bilješka 7']);
     }
 
     public function test_the_test_message_goes_only_to_the_signed_in_administrator(): void

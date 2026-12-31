@@ -117,7 +117,7 @@ export class ApiError extends Error {
 
 /**
  * const api = requests({ text, headers: () => ({ 'X-CSRF-TOKEN': token }) });
- * await api('/api/rides', { body: { day } })   sends JSON with POST and gives back the answer
+ * await api('/api/notes', { body: { day } })   sends JSON with POST and gives back the answer
  * await api('/api/export', { file: true })     gives back a file, see save()
  * A FormData body is sent as it is. Every failure is an ApiError.
  */

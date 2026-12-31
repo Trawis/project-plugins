@@ -30,7 +30,7 @@ export const trusted = (text) => new Html(String(text));
 export const fill = (sentence, values) => new Html(escape(sentence).replace(/:([a-z_]+)/g, (match, name) => (name in values ? part(values[name]) : match)));
 
 export function show(element, content) {
-  if (content instanceof Html) element.innerHTML = String(content);
+  if (content instanceof Html || Array.isArray(content)) element.innerHTML = part(content);
   else element.textContent = content ?? '';
 }
 

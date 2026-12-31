@@ -35,6 +35,8 @@ test('a plain text never becomes HTML in the page', () => {
   const other = {};
   show(other, html`<b></b>`);
   assert.deepEqual(other, { innerHTML: '<b></b>' });
+  show(other, [html`<i></i>`, '<b>']);
+  assert.deepEqual(other, { innerHTML: '<i></i>&lt;b&gt;' });
   assert.ok(html`x` instanceof Html);
 });
 

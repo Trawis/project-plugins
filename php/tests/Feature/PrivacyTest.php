@@ -37,7 +37,7 @@ final class PrivacyTest extends TestCase
             DB::table('base_account_links')->insert(['account_id' => (string) $person, 'purpose' => 'recovery', 'token_hash' => str_repeat((string) $person, 64), 'stamp' => 'x', 'expires_at' => now(), 'created_at' => now()]);
             app(Audit::class)->record('member.save', 'account', $person, ['name' => 'Before '.$person], actorId: 2);
         }
-        app(Audit::class)->record('ride.save', 'ride', 1, ['day' => '2027-01-04'], actorId: 1);
+        app(Audit::class)->record('note.save', 'note', 1, ['day' => '2027-01-04'], actorId: 1);
     }
 
     public function test_the_notice_is_a_draft_until_every_detail_is_right(): void
@@ -58,7 +58,7 @@ final class PrivacyTest extends TestCase
         self::assertStringContainsString('attachment; filename="moji-podaci-', (string) $response->headers->get('Content-Disposition'));
         self::assertStringContainsString('no-store', (string) $response->headers->get('Cache-Control'));
         self::assertStringContainsString('Željka', (string) $response->getContent());
-        self::assertSame(['ride.save'], array_column($response->getData(true)['changes'], 'action'));
+        self::assertSame(['note.save'], array_column($response->getData(true)['changes'], 'action'));
         self::assertStringNotContainsString('Before', (string) $response->getContent());
         self::assertSame(1, DB::table('base_audit')->where('action', 'privacy.copy')->count());
     }

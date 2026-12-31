@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
-import { ApiError, Html, html, requests, show, trusted } from '../../resources/js/ui.js';
+import { ApiError, Html, fill, html, requests, show, trusted } from '../../resources/js/ui.js';
 
 const text = (key) => key;
 const realFetch = globalThis.fetch;
@@ -21,6 +21,11 @@ test('values are shown as text and only own HTML stays HTML', () => {
   assert.equal(String(html`${false}${null}${undefined}${0}${''}`), '0');
   assert.equal(String(html`${trusted('<i></i>')}`), '<i></i>');
   assert.equal(String(html`${{ toString: () => '<b>' }}`), '&lt;b&gt;', 'an object that only looks like HTML stays text');
+});
+
+test('a sentence takes HTML only for its named places', () => {
+  assert.equal(String(fill('<Set> for :name, :other', { name: html`<b>${'<i>'}</b>` })), '&lt;Set&gt; for <b>&lt;i&gt;</b>, :other');
+  assert.equal(String(fill(':name', { name: '<i>' })), '&lt;i&gt;');
 });
 
 test('a plain text never becomes HTML in the page', () => {
@@ -46,6 +51,14 @@ test('a request sends JSON or a form and gives back the answer', async () => {
   assert.equal(calls[1].options.headers['Content-Type'], 'application/json');
   assert.ok(calls[2].options.body instanceof FormData);
   assert.equal(calls[2].options.headers['Content-Type'], undefined, 'the browser writes the boundary of a form itself');
+});
+
+test('a file comes back as it is, and its failure as an error', async () => {
+  const api = requests({ text });
+  answer(200, 'PDF');
+  assert.equal(await (await api('/api/file', { file: true })).text(), 'PDF');
+  answer(403, { code: 'not_allowed', message: 'No.' });
+  await assert.rejects(api('/api/file', { file: true }), { code: 'not_allowed', message: 'No.' });
 });
 
 test('every failure has a text for people and a code for the program', async () => {

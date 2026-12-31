@@ -17,7 +17,7 @@ Apps on the same kind of hosting need the same things: an installer that works w
 | `pwa` | Manifest, service worker, push messages | Ready |
 | `locale` | Translations for PHP and JavaScript, dates, public holidays | Ready |
 | `mail` | SMTP checks, clear failure reasons, test message | Ready |
-| `accounts` | Sign-in, sessions, recovery, invitations | Planned |
+| `accounts` | Sign-in, sessions, recovery, invitations | Ready |
 | `audit` | Who changed what | Ready |
 | `installer` | Install, upgrade and repair in the browser | Planned |
 | `cron` | Scheduled tasks and their state | Planned |
@@ -44,6 +44,25 @@ return [
     ],
 ];
 ```
+
+### Accounts
+
+The app keeps its own table and Eloquent model. Set the model, the column that must be true, and a Blade layout for the pages:
+
+```php
+'accounts' => [
+    'model' => App\Models\Member::class,
+    'active' => 'is_active',
+    'ends_session' => ['role'],
+    'invitations' => true,
+    'pages' => ['layout' => 'layout', 'sign_in' => '/login'],
+],
+```
+
+- `SignIn::attempt()` checks limits, CAPTCHA and password, and returns what happened.
+- The middleware `base.signed-in` protects routes. A session ends when the password, the e-mail address or a column in `ends_session` changes.
+- The pages `/forgot-password`, `/reset-password` and `/activate` come with the plugin.
+- `Invitations` sends a link, gives a link to hand over, or sets the first password. A link that can't be sent leaves the earlier one valid.
 
 ### Push subscriptions that the browser renews
 

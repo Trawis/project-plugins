@@ -63,6 +63,9 @@ final class AuditTest extends TestCase
         (new Audit)->record('old.entry');
         $this->travelTo('2027-02-01 10:00:00');
         (new Audit)->record('new.entry');
+        config(['base.audit.keep_days' => null]);
+        self::assertSame(0, (new Audit)->prune());
+        config(['base.audit.keep_days' => 30]);
         self::assertSame(1, (new Audit)->prune());
         self::assertSame(['new.entry'], array_column((new Audit)->latest(), 'action'));
     }

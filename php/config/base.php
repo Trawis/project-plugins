@@ -9,7 +9,30 @@ declare(strict_types=1);
 return [
     'plugins' => [],
 
-    // Log of changes made by people. Entries older than this are deleted when Audit::prune() runs.
+    // Sign-in, sessions, recovery of passwords and invitations, on the app's own table of people.
+    'accounts' => [
+        // Eloquent model with the column "email"; it says itself which column holds the password.
+        'model' => null,
+        'guard' => null,
+        // Only these rows are accounts, for example ['is_admin' => true].
+        'where' => [],
+        // Column that must be true to sign in.
+        'active' => 'active',
+        // A change of these columns ends the sessions, besides the password and the e-mail address.
+        'ends_session' => [],
+        // Attempts in so many minutes: per address, per address and account together, and wrong passwords per account.
+        'limits' => ['minutes' => 15, 'address' => 100, 'pair' => 5, 'account' => 20],
+        'captcha' => ['sign_in' => 'sign_in', 'recovery' => 'recovery'],
+        'recovery_minutes' => 30,
+        'invitations' => false,
+        'invitation_hours' => 24,
+        // Pages for recovery and activation, shown inside this Blade layout with the sections "title" and "content". No layout, no pages.
+        // "class" is added to the page's <section>, so that it looks like the app's other forms.
+        // "redirect" => false confirms a new password on the page itself, for a sign-in page that doesn't show the session's "message".
+        'pages' => ['layout' => null, 'class' => '', 'sign_in' => '/', 'redirect' => true, 'middleware' => ['web']],
+    ],
+
+    // Log of changes made by people. Entries older than this are deleted when Audit::prune() runs; null keeps them all.
     'audit' => ['keep_days' => 730],
 
     // Cloudflare Turnstile. "attempts" limits the checks per address and form in 15 minutes.

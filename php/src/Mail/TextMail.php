@@ -43,7 +43,7 @@ class TextMail
         }
         try {
             Mail::mailer('smtp')->raw($body, static function (Message $message) use ($to, $subject): void {
-                $message->to($to)->subject(trim((string) preg_replace('/\s+/u', ' ', $subject)));
+                $message->to($to)->from((string) config('mail.from.address'), self::line((string) config('app.name')))->subject(self::line($subject));
             });
 
             return null;
@@ -53,6 +53,12 @@ class TextMail
 
             return $failure;
         }
+    }
+
+    /** One line of a header. */
+    private static function line(string $text): string
+    {
+        return trim((string) preg_replace('/\s+/u', ' ', $text));
     }
 
     public function sendTest(string $to): ?MailFailure

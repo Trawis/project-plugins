@@ -27,13 +27,25 @@ class Audit
         self::refuseSecrets($details);
         DB::table('base_audit')->insert([
             'happened_at' => now('UTC')->toDateTimeString(),
-            'actor_id' => $actorId ?? Auth::id(),
+            'actor_id' => $actorId ?? Auth::guard(config('base.accounts.guard'))->id(),
             'viewing_as' => $viewingAs,
             'action' => $action,
             'subject_type' => $subjectType === null ? null : Str::limit($subjectType, 40, ''),
             'subject_id' => $subjectId === null ? null : Str::limit((string) $subjectId, 64, ''),
             'details' => $details === [] ? null : json_encode($details, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE),
         ]);
+    }
+
+    /**
+     * For the plugins of the base: writes an entry only in apps that use the log.
+     *
+     * @param  array<string, mixed>  $details
+     */
+    public static function note(string $action, ?string $subjectType = null, string|int|null $subjectId = null, array $details = [], string|int|null $actorId = null): void
+    {
+        if (in_array('audit', (array) config('base.plugins'), true)) {
+            app(self::class)->record($action, $subjectType, $subjectId, $details, $actorId);
+        }
     }
 
     /**
@@ -52,10 +64,12 @@ class Audit
             })->all());
     }
 
-    /** Deletes entries older than "audit.keep_days". */
+    /** Deletes entries older than "audit.keep_days"; null keeps everything. */
     public function prune(): int
     {
-        return DB::table('base_audit')->where('happened_at', '<', now('UTC')->subDays((int) config('base.audit.keep_days'))->toDateTimeString())->delete();
+        $days = config('base.audit.keep_days');
+
+        return $days === null ? 0 : DB::table('base_audit')->where('happened_at', '<', now('UTC')->subDays((int) $days)->toDateTimeString())->delete();
     }
 
     /** @param  array<array-key, mixed>  $details */

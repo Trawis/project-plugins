@@ -6,6 +6,7 @@ namespace Trawis\Base;
 
 use Illuminate\Support\ServiceProvider;
 use InvalidArgumentException;
+use Trawis\Base\Accounts\AccountsPlugin;
 use Trawis\Base\Audit\AuditPlugin;
 use Trawis\Base\Captcha\CaptchaPlugin;
 use Trawis\Base\Http\HttpPlugin;
@@ -19,6 +20,7 @@ final class Plugins
     public static function all(): array
     {
         return [
+            'accounts' => AccountsPlugin::class,
             'audit' => AuditPlugin::class,
             'captcha' => CaptchaPlugin::class,
             'http' => HttpPlugin::class,

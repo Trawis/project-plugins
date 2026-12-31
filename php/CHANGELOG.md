@@ -4,6 +4,7 @@
 
 - `locale`: `Dates::day()` gives the local day of a stored time.
 - `mail`: one set of SMTP rules, plain-text messages, a test message, and a clear reason when a message can't be sent.
+- `accounts`: sign-in, sessions that end when the password or rights change, recovery of passwords, invitations and limits for attempts, on the app's own table of people. Links are kept in the new table `base_account_links`. Needs `captcha` and `mail`.
 - `audit`: a log of who changed what, in the new table `base_audit`. It refuses passwords and tokens.
 
 ## 1.0.0

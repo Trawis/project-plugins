@@ -66,7 +66,7 @@ final class FrontController
         header('Retry-After: 10');
         if (str_starts_with($path, '/api/')) {
             header('Content-Type: application/json; charset=utf-8');
-            echo json_encode(['error' => 'setup_required', 'message' => $text, 'next' => '/install'], JSON_UNESCAPED_UNICODE);
+            echo json_encode(['code' => 'setup_required', 'message' => $text, 'next' => '/install'], JSON_UNESCAPED_UNICODE);
 
             return;
         }

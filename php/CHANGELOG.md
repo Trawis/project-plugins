@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.2.0
+
+Security:
+
+- `accounts`: the page for a forgotten password answers before the message is sent, so the time it takes no longer shows whether an address has an account.
+- `accounts` and installer: common passwords, and ones that follow from the e-mail address or the name of the app, are refused. Existing passwords keep working.
+- `accounts`: a browser that has signed in before has its own limit, so that wrong passwords from elsewhere don't lock the owner out. This uses the new cookie `known-…`.
+- `accounts`: the owner gets a message when the password changes. The change log records failed sign-ins and lock-outs.
+- Installer: the first installation asks for a code from a file on the server, so that nobody else can finish it. Not on a developer's own computer.
+- `http`: `http.proxies` names the servers that may tell the visitor's address, such as a CDN. The status page warns when it is missing.
+- `http` and installer: PHP's version is no longer sent.
+
+New:
+
+- `backup`: the status page downloads one ZIP with the database, the settings and the private files.
+- `status`: equal entries of the change log that follow each other are shown once, with their number.
+
+For apps: switch on `backup`, pass `TRUSTED_PROXIES` to `http.proxies`, pass the e-mail address to `Passwords::hash()`, and name the new cookie in the privacy notice.
+
 ## 1.1.0
 
 - `locale`: `Dates::day()` gives the local day of a stored time.

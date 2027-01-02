@@ -101,10 +101,11 @@ final class Installer
             $this->stage = 'existing_database';
             $env = array_map(strval(...), Dotenv::parse((string) file_get_contents($this->files->path('.env'))));
             $database = SetupDatabase::connect($env, $this->files->path('database/database.sqlite'));
-            $administrator = $this->authorize($database, $state, $input, $visitor['address']);
+            $administrator = $this->authorize($database, $state, $input, $visitor);
             $this->requireUpgradePath($state->installed['version'] ?? $this->app->earlierVersion($database), $state->package['version']);
             unset($database);
         } else {
+            $this->requireCode($input, $visitor);
             $administrator = Administrators::details($input);
             $this->configure($input, $visitor, $administrator['email']);
         }
@@ -153,27 +154,41 @@ final class Installer
         if (! unlink($this->files->privatePath('deployment.pending'))) {
             throw new SetupProblem('folder', 'storage/app/private');
         }
+        (new SetupCode($this->files))->forget();
 
         return $this->files->state();
     }
 
     /**
      * @param  array<string, string>  $input
+     * @param  array{url: string, local: bool, address: string}  $visitor
      * @return array{email: string, password: string, name: string}|null the first administrator, if there is none yet
      */
-    private function authorize(PDO $database, SetupState $state, #[\SensitiveParameter] array $input, string $address): ?array
+    private function authorize(PDO $database, SetupState $state, #[\SensitiveParameter] array $input, array $visitor): ?array
     {
         $administrators = new Administrators($this->app);
         if ($administrators->missing($database)) {
             if ($state->installed !== null) {
                 throw new SetupProblem('administrators');
             }
+            $this->requireCode($input, $visitor);
 
             return Administrators::details($input);
         }
-        $administrators->signIn($database, $input['admin_email'] ?? '', $input['admin_password'] ?? '', $address);
+        $administrators->signIn($database, $input['admin_email'] ?? '', $input['admin_password'] ?? '', $visitor['address']);
 
         return null;
+    }
+
+    /**
+     * @param  array<string, string>  $input
+     * @param  array{url: string, local: bool, address: string}  $visitor
+     */
+    private function requireCode(#[\SensitiveParameter] array $input, array $visitor): void
+    {
+        if (! $visitor['local'] && ! (new SetupCode($this->files))->matches($input['setup_code'] ?? '')) {
+            throw new SetupProblem('setup_code');
+        }
     }
 
     private function requireUpgradePath(?string $from, string $to): void

@@ -14,6 +14,11 @@ final class PasswordRefused extends RuntimeException
         return new self('password_rules');
     }
 
+    public static function common(): self
+    {
+        return new self('password_common');
+    }
+
     public static function current(): self
     {
         return new self('password_current');

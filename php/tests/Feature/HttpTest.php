@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Trawis\Base\Tests\Feature;
 
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Http\Request;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Lang;
@@ -17,11 +18,21 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
 use Trawis\Base\Http\RequestRefused;
 use Trawis\Base\Http\SecurityHeaders;
+use Trawis\Base\Http\TrustedProxies;
 use Trawis\Base\Tests\TestCase;
 
 final class HttpTest extends TestCase
 {
     protected array $base = ['plugins' => ['http', 'captcha'], 'http' => ['captcha_on' => ['login']], 'captcha' => ['enabled' => true]];
+
+    protected function tearDown(): void
+    {
+        // Kept in static properties of the framework.
+        config(['base.http.proxies' => '']);
+        TrustedProxies::register();
+        Request::setTrustedProxies([], Request::HEADER_X_FORWARDED_FOR);
+        parent::tearDown();
+    }
 
     /** @param  Router  $router */
     protected function defineRoutes($router): void
@@ -46,6 +57,31 @@ final class HttpTest extends TestCase
             }
             $response->assertHeader('Content-Security-Policy', SecurityHeaders::policy(false));
         }
+    }
+
+    /** @return array<string, array{string, string, string, string}> setting, address of the connection, forwarded addresses, what the app sees */
+    public static function visitors(): array
+    {
+        return [
+            'nobody is trusted' => ['', '104.16.0.1', '198.51.100.7', '104.16.0.1'],
+            'the CDN' => ['cloudflare', '104.16.0.1', '198.51.100.7', '198.51.100.7'],
+            'the CDN over IPv6' => ['cloudflare', '2606:4700::1', '2001:db8::7', '2001:db8::7'],
+            'somebody who claims to be another' => ['cloudflare', '198.51.100.9', '198.51.100.7', '198.51.100.9'],
+            'a made-up address in front' => ['cloudflare', '104.16.0.1', '203.0.113.1, 198.51.100.7', '198.51.100.7'],
+            'one more server' => ['10.0.0.1, cloudflare', '10.0.0.1', '198.51.100.7, 104.16.0.1', '198.51.100.7'],
+            'nonsense in the setting' => ['all, *, 0.0.0.0/x', '198.51.100.9', '198.51.100.7', '198.51.100.9'],
+        ];
+    }
+
+    #[DataProvider('visitors')]
+    public function test_only_named_proxies_say_where_the_visitor_is(string $proxies, string $connection, string $forwarded, string $seen): void
+    {
+        config(['base.http.proxies' => $proxies]);
+        TrustedProxies::register();
+        Route::get('/address', static fn (): string => request()->ip().'|'.(TrustedProxies::mistaken(request()) ?? 'right').'|'.request()->getHost());
+        $visitor = trim((string) last(explode(',', str_replace(', 104.16.0.1', '', $forwarded))));
+        $server = ['REMOTE_ADDR' => $connection, 'HTTP_X_FORWARDED_FOR' => $forwarded, 'HTTP_X_FORWARDED_HOST' => 'evil.example.test', 'HTTP_CF_CONNECTING_IP' => $visitor];
+        $this->withServerVariables($server)->get('/address')->assertContent($seen.'|'.($seen === $visitor ? 'right' : $seen).'|app.example.test');
     }
 
     public function test_only_a_page_with_a_challenge_may_load_the_provider(): void

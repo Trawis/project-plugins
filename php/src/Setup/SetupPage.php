@@ -12,7 +12,7 @@ use Trawis\Base\Settings\AppUrl;
 /** The page /install: one form without JavaScript, checked before anything is changed. */
 final class SetupPage
 {
-    private const FIELDS = ['app_name', 'url', 'driver', 'host', 'port', 'database', 'username', 'password', 'backup', 'admin_email', 'display_name', 'admin_password', 'admin_confirmation',
+    private const FIELDS = ['setup_code', 'app_name', 'url', 'driver', 'host', 'port', 'database', 'username', 'password', 'backup', 'admin_email', 'display_name', 'admin_password', 'admin_confirmation',
         'smtp_enabled', 'smtp_host', 'smtp_port', 'smtp_encryption', 'smtp_username', 'smtp_password', 'mail_from', 'pwa_enabled', 'push_enabled', 'captcha_enabled', 'captcha_site_key', 'captcha_secret_key', 'indexing_enabled'];
 
     private readonly SetupTexts $texts;
@@ -74,6 +74,16 @@ final class SetupPage
         $visitor = ['url' => AppUrl::fromServer($this->server, $this->https), 'local' => $this->local, 'address' => (string) ($this->server['REMOTE_ADDR'] ?? '')];
         $rootWorks = $this->webRootWorks();
         $error = null;
+        $askCode = ! $this->local && $state->installed === null && (! $state->configured || $state->unfinished);
+        if ($askCode) {
+            try {
+                (new SetupCode($this->app->installation))->prepare();
+            } catch (SetupProblem $problem) {
+                $this->refuse(503, $problem->key, $problem->detail);
+
+                return;
+            }
+        }
         if ($method === 'POST') {
             $refused = $this->refusal($token, $visitor['url']);
             if ($refused !== null) {
@@ -86,7 +96,7 @@ final class SetupPage
                 try {
                     $state = $installer->apply($this->input(), $visitor);
                 } catch (Throwable $problem) {
-                    http_response_code($problem instanceof SetupProblem && in_array($problem->key, ['sign_in', 'too_many'], true) ? 403 : 503);
+                    http_response_code($problem instanceof SetupProblem && in_array($problem->key, ['sign_in', 'too_many', 'setup_code'], true) ? 403 : 503);
                     $error = $this->explain($problem, $installer);
                 }
             }
@@ -95,7 +105,7 @@ final class SetupPage
         if ($method === 'HEAD') {
             return;
         }
-        $this->render(['state' => $state, 'error' => $error, 'token' => $token, 'nonce' => $nonce, 'missing' => $installer->missing(), 'checks' => $installer->checks, 'rootWorks' => $rootWorks, 'values' => $this->values($state, $visitor['url']), 'local' => $this->local]);
+        $this->render(['state' => $state, 'error' => $error, 'token' => $token, 'nonce' => $nonce, 'missing' => $installer->missing(), 'checks' => $installer->checks, 'rootWorks' => $rootWorks, 'values' => $this->values($state, $visitor['url']), 'local' => $this->local, 'askCode' => $askCode]);
     }
 
     private function headers(string $nonce): void
@@ -174,7 +184,7 @@ final class SetupPage
                 // Shown as a problem when the form is sent.
             }
         }
-        foreach (array_diff(self::FIELDS, ['password', 'admin_password', 'admin_confirmation', 'smtp_password', 'captcha_secret_key', 'backup']) as $field) {
+        foreach (array_diff(self::FIELDS, ['setup_code', 'password', 'admin_password', 'admin_confirmation', 'smtp_password', 'captcha_secret_key', 'backup']) as $field) {
             if (is_string($_POST[$field] ?? null)) {
                 $values[$field] = substr($_POST[$field], 0, 512);
             }

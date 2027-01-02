@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Trawis\Base\Setup;
 
 use PDO;
+use Trawis\Base\Accounts\CommonPasswords;
 
 /** Who may run the setup: the first visitor of an empty installation, afterwards only an administrator with their password. */
 final class Administrators
@@ -81,6 +82,9 @@ final class Administrators
         }
         if ($password !== ($input['admin_confirmation'] ?? '') || strlen($password) > 72 || str_contains($password, "\0") || ! mb_check_encoding($password, 'UTF-8') || mb_strlen($password, 'UTF-8') < 8) {
             throw new SetupProblem('password');
+        }
+        if (CommonPasswords::contains($password, $email, $input['app_name'] ?? '')) {
+            throw new SetupProblem('password_common');
         }
 
         return ['email' => $email, 'password' => $password, 'name' => $name];

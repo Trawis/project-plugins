@@ -63,7 +63,7 @@ class Invitations
     /** Uses up an invitation: the person chooses the first password and the account becomes active. */
     public function accept(string $token, #[\SensitiveParameter] mixed $password, #[\SensitiveParameter] mixed $confirmation): bool
     {
-        $hash = Passwords::hash($password, $confirmation);
+        $hash = Passwords::hash($password, $confirmation, (string) $this->links->account(AccountLinks::INVITATION, $token)?->getAttribute('email'));
 
         return DB::transaction(function () use ($token, $hash): bool {
             $account = $this->links->account(AccountLinks::INVITATION, $token, true);
@@ -79,7 +79,7 @@ class Invitations
     /** An administrator sets the first password. Open links end. */
     public function activate(string|int $accountId, #[\SensitiveParameter] mixed $password, #[\SensitiveParameter] mixed $confirmation): void
     {
-        $hash = Passwords::hash($password, $confirmation);
+        $hash = Passwords::hash($password, $confirmation, (string) $this->accounts->byId($accountId)?->getAttribute('email'));
         DB::transaction(function () use ($accountId, $hash): void {
             $account = $this->waiting($this->accounts->byId($accountId, true));
             $this->accounts->storePassword($account, $hash, 'account.activate', [(string) config('base.accounts.active') => true]);

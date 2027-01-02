@@ -16,6 +16,7 @@ final class FrontController
     public function run(Closure $start): void
     {
         ini_set('display_errors', '0');
+        header_remove('X-Powered-By');
         $path = parse_url((string) ($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH) ?: '/';
         $reading = in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD'], true);
         if ($path === '/install') {

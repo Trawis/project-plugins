@@ -93,6 +93,17 @@ final class StatusTest extends TestCase
         $this->get('/admin/status')->assertOk()->assertSeeInOrder(['#gone', 'Postavljanje lozinke drugom računu', 'ivo@example.test', 'ana@example.test → ivo@example.test', 'Skrivanje bilješke', 'Bilješka 7']);
     }
 
+    public function test_equal_entries_in_a_row_are_shown_once(): void
+    {
+        DB::statement('CREATE TABLE people (id varchar(36), email varchar(100), password_hash varchar(255), is_active int)');
+        (new Audit)->record('password.set', 'account', 'b');
+        foreach (range(1, 120) as $ignored) {
+            (new Audit)->record('sign_in.refused', 'account', 'a');
+        }
+        $page = (string) $this->get('/admin/status')->assertOk()->assertSeeInOrder(['Neuspjela prijava', '(120×)', 'Postavljanje lozinke drugom računu'])->getContent();
+        self::assertSame(1, substr_count($page, 'Neuspjela prijava'));
+    }
+
     public function test_the_test_message_goes_only_to_the_signed_in_administrator(): void
     {
         config(['mail.default' => 'smtp', 'mail.mailers.smtp' => ['transport' => 'array', 'host' => 'smtp.example.test', 'port' => 587, 'username' => 'u', 'password' => 'p'], 'mail.from.address' => 'noreply@example.test']);

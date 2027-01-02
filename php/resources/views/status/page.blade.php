@@ -41,6 +41,23 @@
                 </form>
             @endif
         @endif
+        @if ($backup !== null)
+            <h2 id="backup">{{ __('base::backup.title') }}</h2>
+            @if (! $backup['possible'])
+                <p>{{ __('base::backup.no_zip') }}</p>
+            @else
+                <form method="post" action="{{ route('base.backup', absolute: false) }}" data-backup>
+                    @csrf
+                    <p>{{ __('base::backup.help') }}</p>
+                    <p>{{ $backup['last'] === null ? __('base::backup.never') : __('base::backup.last', ['time' => $time($backup['last'])]) }}</p>
+                    <p class="notice">{{ __('base::backup.secret') }}</p>
+                    <label>{{ __('base::backup.password') }}
+                        <input type="password" name="password" maxlength="72" autocomplete="current-password" required></label>
+                    <button type="submit">{{ __('base::backup.download') }}</button>
+                </form>
+            @endif
+        @endif
+
         <h2>{{ __('base::status.errors') }}</h2>
         @if ($errors === [])
             <p>{{ __('base::status.no_errors') }}</p>
@@ -62,7 +79,7 @@
                         <thead><tr><th scope="col">{{ __('base::status.log.when') }}</th><th scope="col">{{ __('base::status.log.who') }}</th><th scope="col">{{ __('base::status.log.what') }}</th><th scope="col">{{ __('base::status.log.about') }}</th></tr></thead>
                         <tbody>
                             @foreach ($log as $entry)
-                                <tr><td>{{ $time($entry['at']) }}</td><td>{{ $entry['who'] }}</td><td>{{ $entry['what'] }}</td><td>{{ $entry['about'] }}</td></tr>
+                                <tr><td>{{ $time($entry['at']) }}</td><td>{{ $entry['who'] }}</td><td>{{ $entry['what'] }}@if ($entry['count'] > 1) ({{ $entry['count'] }}×)@endif</td><td>{{ $entry['about'] }}</td></tr>
                             @endforeach
                         </tbody>
                     </table>

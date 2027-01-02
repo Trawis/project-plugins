@@ -20,6 +20,7 @@ Apps on the same kind of hosting need the same things: an installer that works w
 | `accounts` | Sign-in, sessions, recovery, invitations | Ready |
 | `audit` | Who changed what | Ready |
 | `cron` | Scheduled tasks and their state, clean-up of expired data | Ready |
+| `backup` | One ZIP with the database, settings and private files | Ready |
 | `status` | Status page, health check, recent errors, test e-mail | Ready |
 | `ui` | Theme, dialogs, messages, requests, text that is safe by default | Ready |
 | `privacy` | Privacy page, copy and removal of personal data | Ready |
@@ -70,6 +71,9 @@ The app keeps its own table and Eloquent model. Set the model, the column that m
 - `SignIn::attempt()` checks limits, CAPTCHA and password, and returns what happened.
 - The middleware `base.signed-in` protects routes. A session ends when the password, the e-mail address or a column in `ends_session` changes.
 - The pages `/forgot-password`, `/reset-password` and `/activate` come with the plugin.
+- A new password must not be a common one, the e-mail address, or the name of the app. Apps that hash a password themselves call `Passwords::hash($password, $confirmation, $email)`.
+- A browser that has signed in before has its own limit of attempts, so that nobody can lock the owner out. It needs the cookie `known-…`; name it in your privacy notice.
+- The owner gets a message when the password changes, and the change log records failed sign-ins of existing accounts.
 - `Invitations` sends a link, gives a link to hand over, or sets the first password. A link that can't be sent leaves the earlier one valid.
 
 ### Installer
@@ -106,7 +110,7 @@ The files say what has to be done:
 
 | State | When | What `/install` does |
 |---|---|---|
-| `install` | No `.env` | Checks everything, writes `.env`, creates the tables and the first administrator |
+| `install` | No `.env` | Asks for the code in `storage/app/private/setup-code.txt`, checks everything, writes `.env`, creates the tables and the first administrator |
 | `adopt` | `.env` without `installation.json` | Finishes a first installation, or takes over one from before this file existed |
 | `update` | Another version or build was uploaded | Upgrades after sign-in and a confirmed backup |
 | `repair` | An upgrade stopped halfway | The same again |
@@ -130,6 +134,22 @@ A task that throws is marked as failed and the others still run. `TaskFailed` is
 ### Status page
 
 Set `status.layout` and a middleware that lets only administrators in. A class that implements `Warnings` adds the app's own warnings, and `lang/<language>/audit.php` names its actions in the change log.
+
+### Backup
+
+The plugin `backup` adds a section to the status page. After the administrator enters the password again, it downloads one ZIP: the whole database as SQL (or the SQLite file), the files named in `backup.files`, and instructions for restoring. It needs the PHP extension `zip`, but no `mysqldump`. Nothing stays on the server.
+
+The export covers tables of MySQL and MariaDB. It stops with an error when the database has views or triggers, instead of leaving them out.
+
+### Apps behind a proxy or CDN
+
+Visitors then arrive with the proxy's address, and everybody shares one limit of attempts. Name the proxies that may say who the visitor is:
+
+```php
+'http' => ['proxies' => $setting('TRUSTED_PROXIES', '')],
+```
+
+`TRUSTED_PROXIES=cloudflare` stands for Cloudflare's published ranges; other addresses and ranges are separated by commas. The status page warns when this is missing.
 
 ### Push subscriptions that the browser renews
 

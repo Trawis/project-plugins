@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\View;
 use Throwable;
 use Trawis\Base\Accounts\Accounts;
 use Trawis\Base\Audit\Audit;
+use Trawis\Base\Backup\Backup;
 use Trawis\Base\Mail\TextMail;
 
 final class StatusController
@@ -44,6 +45,7 @@ final class StatusController
             'errors' => $this->errors->latest(),
             'mail' => $this->status->uses('mail') ? app(TextMail::class)->settingsProblem()?->text() ?? '' : null,
             'log' => $this->status->uses('audit') ? $this->log() : null,
+            'backup' => $this->status->uses('backup') ? ['possible' => Backup::possible(), 'last' => Backup::last()] : null,
         ]);
 
         return response($view)->withHeaders(['Cache-Control' => 'no-store, private', 'X-Robots-Tag' => 'noindex, nofollow']);
@@ -58,7 +60,11 @@ final class StatusController
         return redirect()->route('base.status')->with($failure === null ? 'message' : 'problem', $failure === null ? (string) __('base::status.mail.sent', ['address' => $address]) : $failure->text());
     }
 
-    /** @return list<array{at: Carbon, who: string, what: string, about: string}> */
+    /**
+     * Equal entries that follow each other are shown once, so that somebody who tries passwords can't push everything else off the page.
+     *
+     * @return list<array{at: Carbon, who: string, what: string, about: string, count: int}>
+     */
     private function log(): array
     {
         $names = [];
@@ -70,15 +76,24 @@ final class StatusController
             return $names[$id] ??= (string) ($this->status->uses('accounts') ? app(Accounts::class)->byId($id)?->getAttribute('email') : null) ?: '#'.$id;
         };
         $entries = [];
-        foreach ((new Audit)->latest() as $entry) {
+        foreach ((new Audit)->latest(200) as $entry) {
             $key = 'audit.'.str_replace('.', '_', $entry['action']);
-            $entries[] = [
+            $shown = [
                 'at' => Carbon::parse($entry['happened_at'], 'UTC'),
                 'who' => $name($entry['actor_id']).($entry['viewing_as'] === null ? '' : ' → '.$name($entry['viewing_as'])),
                 // An app names its own actions in lang/<language>/audit.php.
                 'what' => (string) (Lang::has($key) ? __($key) : (Lang::has('base::'.$key) ? __('base::'.$key) : $entry['action'])),
                 'about' => (string) ($entry['details']['name'] ?? ($entry['subject_type'] === 'account' && $entry['subject_id'] !== null ? $name($entry['subject_id']) : $entry['subject_id'] ?? '')),
+                'count' => 1,
             ];
+            $last = array_key_last($entries);
+            if ($last !== null && array_diff_key($entries[$last], ['at' => 1, 'count' => 1]) === array_diff_key($shown, ['at' => 1, 'count' => 1])) {
+                $entries[$last]['count']++;
+            } elseif (count($entries) < 50) {
+                $entries[] = $shown;
+            } else {
+                break;
+            }
         }
 
         return $entries;

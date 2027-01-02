@@ -9,6 +9,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Trawis\Base\Cron\Scheduler;
 use Trawis\Base\Cron\TaskState;
+use Trawis\Base\Http\TrustedProxies;
 use Trawis\Base\Mail\MailFailure;
 use Trawis\Base\Mail\TextMail;
 
@@ -58,6 +59,10 @@ class SystemStatus
         }
         if (config('base.pwa.push.enabled') && ! extension_loaded('gmp') && ! extension_loaded('bcmath')) {
             $warnings[] = (string) __('base::status.warning.push_math');
+        }
+        $proxy = $this->uses('http') ? TrustedProxies::mistaken(request()) : null;
+        if ($proxy !== null) {
+            $warnings[] = (string) __('base::status.warning.proxy', ['address' => $proxy]);
         }
         $free = function_exists('disk_free_space') ? @disk_free_space(storage_path()) : false;
         if (is_float($free) && $free < 100 * 1024 * 1024) {

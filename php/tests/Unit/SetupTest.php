@@ -14,6 +14,7 @@ use Trawis\Base\Setup\Administrators;
 use Trawis\Base\Setup\Installation;
 use Trawis\Base\Setup\Installer;
 use Trawis\Base\Setup\MovedFiles;
+use Trawis\Base\Setup\SetupCode;
 use Trawis\Base\Setup\SetupDatabase;
 use Trawis\Base\Setup\SetupProblem;
 use Trawis\Base\Setup\SetupTexts;
@@ -242,7 +243,13 @@ final class SetupTest extends TestCase
         $input = ['app_name' => 'Tim "A" $1 č', 'url' => 'https://App.example.test/', 'driver' => '', 'admin_email' => 'ana@example.test', 'admin_password' => 'dobra lozinka', 'admin_confirmation' => 'dobra lozinka'];
         $visitor = ['url' => 'https://app.example.test', 'local' => true, 'address' => '192.0.2.1'];
         $this->assertProblem('url', static fn () => $installer->apply(['url' => 'http://app.example.test'] + $input, $visitor));
-        $this->assertProblem('url', static fn () => $installer->apply($input, ['url' => 'https://other.example.test', 'local' => false] + $visitor));
+        $elsewhere = ['url' => 'https://other.example.test', 'local' => false] + $visitor;
+        $this->assertProblem('setup_code', static fn () => $installer->apply($input, $elsewhere));
+        $code = trim((string) file_get_contents($this->root.'/'.SetupCode::FILE));
+        self::assertMatchesRegularExpression('/^[A-Z2-9]{5}-[A-Z2-9]{5}-[A-Z2-9]{5}$/D', $code);
+        $this->assertProblem('setup_code', static fn () => $installer->apply(['setup_code' => substr($code, 0, -1)] + $input, $elsewhere));
+        $this->assertProblem('url', static fn () => $installer->apply(['setup_code' => ' '.strtolower(str_replace('-', '', $code))] + $input, $elsewhere));
+        $this->assertProblem('password_common', static fn () => $installer->apply(['admin_password' => 'lozinka1', 'admin_confirmation' => 'lozinka1'] + $input, $visitor));
         $this->assertProblem('smtp', static fn () => $installer->apply(['smtp_enabled' => '1'] + $input, $visitor));
         $this->assertProblem('captcha', static fn () => $installer->apply(['captcha_enabled' => '1'] + $input, $visitor));
         self::assertFileDoesNotExist($this->root.'/.env');
@@ -266,6 +273,16 @@ final class SetupTest extends TestCase
         }
         self::assertSame(0600, fileperms($this->root.'/.env') & 0777);
         self::assertStringNotContainsString('dobra lozinka', (string) file_get_contents($this->root.'/.env'));
+    }
+
+    public function test_the_setup_code_stays_the_same_until_it_is_used(): void
+    {
+        $code = new SetupCode($this->files);
+        $first = $code->prepare();
+        self::assertSame([$first, true, false, 0600], [$code->prepare(), $code->matches($first), $code->matches(''), fileperms($this->root.'/'.SetupCode::FILE) & 0777]);
+        $code->forget();
+        self::assertFileDoesNotExist($this->root.'/'.SetupCode::FILE);
+        self::assertNotSame($first, $code->prepare());
     }
 
     public function test_both_languages_have_every_text(): void

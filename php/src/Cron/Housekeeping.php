@@ -7,6 +7,7 @@ namespace Trawis\Base\Cron;
 use Illuminate\Support\Facades\File;
 use Trawis\Base\Accounts\AccountLinks;
 use Trawis\Base\Audit\Audit;
+use Trawis\Base\Backup\Backup;
 
 /** Deletes what the base no longer needs. Runs in every app that uses the cron plugin. */
 final class Housekeeping extends Task
@@ -34,6 +35,9 @@ final class Housekeeping extends Task
         }
         if (in_array('audit', $plugins, true)) {
             app(Audit::class)->prune();
+        }
+        if (in_array('backup', $plugins, true)) {
+            Backup::prune();
         }
         $this->expiredCache();
 

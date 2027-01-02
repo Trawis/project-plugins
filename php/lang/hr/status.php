@@ -13,6 +13,7 @@ return [
         'debug' => 'Uključen je način za razvoj. U datoteci .env postavite APP_DEBUG na false.',
         'mail' => 'Postavke e-pošte nisu potpune. Provjerite SMTP_* i MAIL_FROM u datoteci .env.',
         'push_math' => 'Za brže slanje push obavijesti uključite PHP ekstenziju GMP ili BCMath.',
+        'proxy' => 'Posjetitelji dolaze preko posrednika (na primjer Cloudflare), a aplikacija vidi samo njegovu adresu :address. Zato svi dijele isto ograničenje pokušaja. U datoteku .env upišite TRUSTED_PROXIES=cloudflare ili adresu posrednika.',
         'disk' => 'Na disku je ostalo samo :size MB.',
     ],
     'tasks' => 'Zakazani zadaci',

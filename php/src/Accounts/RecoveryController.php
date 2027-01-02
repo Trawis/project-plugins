@@ -29,7 +29,8 @@ final class RecoveryController
             return $this->page('request', error: SignInResult::Captcha->text());
         }
         $email = $request->input('email');
-        $this->recovery->request(is_string($email) ? $email : '');
+        // After the answer: sending takes time, and only for an address that has an account.
+        defer(fn () => $this->recovery->request(is_string($email) ? $email : ''), always: true);
 
         return $this->page('request', message: (string) __('base::accounts.recovery.sent'));
     }

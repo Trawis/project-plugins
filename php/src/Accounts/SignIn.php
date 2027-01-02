@@ -21,7 +21,8 @@ class SignIn
         $seconds = 60 * (int) $limits['minutes'];
         $ip = (string) $this->request->ip();
         $address = 'base-sign-in-ip:'.hash('sha256', $ip);
-        $pair = 'base-sign-in-pair:'.hash('sha256', mb_strtolower(trim($email)).'|'.$ip);
+        $browser = KnownBrowser::number($this->request, $email);
+        $pair = 'base-sign-in-pair:'.hash('sha256', mb_strtolower(trim($email)).'|'.($browser ?? $ip));
         $account = 'base-sign-in-account:'.hash('sha256', mb_strtolower(trim($email)));
         if (RateLimiter::tooManyAttempts($address, (int) $limits['address'])) {
             return SignInResult::TooMany;
@@ -31,14 +32,19 @@ class SignIn
         if (! $this->captcha->verify($captcha, (string) config('base.accounts.captcha.sign_in'), $ip)) {
             return SignInResult::Captcha;
         }
-        if (RateLimiter::tooManyAttempts($pair, (int) $limits['pair']) || RateLimiter::tooManyAttempts($account, (int) $limits['account'])) {
+        if (RateLimiter::tooManyAttempts($pair, (int) $limits['pair']) || ($browser === null && RateLimiter::tooManyAttempts($account, (int) $limits['account']))) {
             return SignInResult::TooMany;
         }
         RateLimiter::hit($pair, $seconds);
         $found = $this->accounts->byEmail($email);
         if (! Passwords::matches($password, $found?->getAuthPassword()) || $found === null || ! $this->accounts->active($found)) {
             // Only wrong passwords count against the account, so requests alone can't lock it.
-            RateLimiter::hit($account, $seconds);
+            $attempts = $browser === null ? RateLimiter::hit($account, $seconds) : 0;
+            if ($found !== null) {
+                // An unknown address is not recorded: it can be a password in the wrong field.
+                Audit::note('sign_in.refused', 'account', $found->getAuthIdentifier());
+                $attempts === (int) $limits['account'] && Audit::note('sign_in.locked', 'account', $found->getAuthIdentifier());
+            }
 
             return SignInResult::Refused;
         }
@@ -46,6 +52,7 @@ class SignIn
             $found->forceFill([$found->getAuthPasswordName() => Hash::make($password)])->save();
         }
         $this->accounts->signIn($found);
+        KnownBrowser::remember($this->request, $email);
         RateLimiter::clear($pair);
         RateLimiter::clear($account);
         Audit::note('sign_in', 'account', $found->getAuthIdentifier());

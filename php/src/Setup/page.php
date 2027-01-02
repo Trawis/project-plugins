@@ -1,6 +1,7 @@
 <?php
 
 use Trawis\Base\Setup\AppInstall;
+use Trawis\Base\Setup\SetupCode;
 use Trawis\Base\Setup\SetupMode;
 use Trawis\Base\Setup\SetupState;
 use Trawis\Base\Setup\SetupTexts;
@@ -16,6 +17,7 @@ use Trawis\Base\Setup\SetupTexts;
  * @var list<array{label: string, ok: bool}> $checks
  * @var bool $rootWorks
  * @var bool $local
+ * @var bool $askCode
  * @var array<string, string> $values
  */
 $h = static fn (string $text): string => htmlspecialchars($text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
@@ -65,6 +67,12 @@ $features = $app->features();
 <?php foreach ($missing as $problem) { ?><p class="notice"><?= $h($problem) ?></p><?php } ?>
 <form method="post" action="/install" autocomplete="off">
 <input type="hidden" name="_csrf" value="<?= $h($token) ?>">
+<?php if ($askCode) { ?>
+<fieldset><legend><?= $t('setup_code_legend') ?></legend>
+<p><?= $t('setup_code_help', ['file' => SetupCode::FILE]) ?></p>
+<?= $field('setup_code_label', 'setup_code', more: 'required maxlength="40" autocapitalize="characters" spellcheck="false"') ?>
+</fieldset>
+<?php } ?>
 <?php if ($fresh) { ?>
 <?= $field('app_name_label', 'app_name', more: 'required maxlength="100"') ?>
 <?= $field('url_label', 'url', 'url') ?>

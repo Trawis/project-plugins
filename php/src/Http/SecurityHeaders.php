@@ -15,6 +15,8 @@ final class SecurityHeaders
     public function handle(Request $request, Closure $next): Response
     {
         $response = $next($request);
+        // PHP adds its version on its own.
+        header_remove('X-Powered-By');
         $headers = $response->headers;
         $headers->set('Content-Security-Policy', self::policy($this->showsCaptcha($request)));
         $headers->set('X-Content-Type-Options', 'nosniff');

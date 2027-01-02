@@ -5,18 +5,23 @@ declare(strict_types=1);
 namespace Trawis\Base\Tests\Feature;
 
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Foundation\Http\Events\RequestHandled;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Testing\TestResponse;
+use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
 use Trawis\Base\Accounts\AccountLinks;
 use Trawis\Base\Accounts\Accounts;
 use Trawis\Base\Accounts\Invitations;
+use Trawis\Base\Accounts\KnownBrowser;
 use Trawis\Base\Accounts\PasswordRefused;
+use Trawis\Base\Accounts\Passwords;
 use Trawis\Base\Accounts\Recovery;
 use Trawis\Base\Accounts\SignIn;
 use Trawis\Base\Audit\Audit;
@@ -151,6 +156,103 @@ final class AccountsTest extends TestCase
         self::assertSame('too_many', $this->signIn(ip: '192.0.2.99'));
         $this->travel(16)->minutes();
         self::assertSame('ok', $this->signIn(ip: '192.0.2.99'));
+    }
+
+    public function test_a_known_browser_signs_in_while_others_try_passwords(): void
+    {
+        $person = $this->person();
+        $signedIn = $this->withServerVariables(['REMOTE_ADDR' => '192.0.2.1'])->post('/sign-in', ['email' => 'ana@example.test', 'password' => self::PASSWORD]);
+        $name = KnownBrowser::name('ana@example.test');
+        $cookie = $signedIn->getCookie($name);
+        self::assertNotNull($cookie);
+        self::assertTrue($cookie->isHttpOnly());
+        self::assertStringNotContainsString('ana', $name);
+        foreach (range(3, 22) as $last) {
+            $this->signIn(password: 'kriva lozinka', ip: '192.0.2.'.$last);
+        }
+        self::assertSame('too_many', $this->signIn(ip: '192.0.2.99'));
+        // Made up, or from the browser of another account.
+        foreach ([str_repeat('a', 32).'.'.str_repeat('b', 64), 'x', str_replace('.', '', (string) $cookie->getValue())] as $value) {
+            $this->withCookie($name, $value);
+            self::assertSame('too_many', $this->signIn(ip: '192.0.2.98'));
+        }
+        $this->withCookie($name, (string) $cookie->getValue());
+        self::assertSame('ok', $this->signIn(ip: '192.0.2.99'));
+        // It has its own limit, on every address.
+        foreach (range(1, 5) as $last) {
+            self::assertSame('refused', $this->signIn(password: 'kriva lozinka', ip: '198.51.100.'.$last));
+        }
+        self::assertSame('too_many', $this->signIn(ip: '198.51.100.9'));
+        $actions = array_column((new Audit)->latest(200), 'action');
+        self::assertSame([25, 1, 2], [count(array_keys($actions, 'sign_in.refused')), count(array_keys($actions, 'sign_in.locked')), count(array_keys($actions, 'sign_in'))]);
+        self::assertSame([$person->id], array_values(array_unique(array_column((new Audit)->latest(200), 'subject_id'))));
+    }
+
+    public function test_an_unknown_address_is_never_recorded(): void
+    {
+        $this->signIn('moja-lozinka@example.test', 'x');
+        self::assertSame([], (new Audit)->latest());
+    }
+
+    /** @return list<array{string, bool}> */
+    public static function newPasswords(): array
+    {
+        return [['password', true], ['12345678', true], ['Lozinka1', true], ['lozinka2027!', true], ['aaaaaaaab', true], ['ana.horvat1', true], ['AnaHorvat', true], ['ana.horvat@example.test', true], ['Bilješke2027', true],
+            ['zagreb je lijep grad', false], ['lozinkaod9slova', false], ['konj baterija spajalica', false], ['anahorvatjenajbolja', false]];
+    }
+
+    #[DataProvider('newPasswords')]
+    public function test_common_passwords_and_ones_that_follow_from_the_account_are_refused(string $password, bool $refused): void
+    {
+        config(['app.name' => 'Bilješke']);
+        try {
+            Passwords::hash($password, $password, 'ana.horvat@example.test');
+            self::assertFalse($refused, $password);
+        } catch (PasswordRefused $problem) {
+            self::assertSame([true, 'password_common'], [$refused, $problem->getMessage()], $password);
+            self::assertStringContainsString('prva isprobava', $problem->text());
+        }
+    }
+
+    public function test_an_earlier_common_password_still_signs_in(): void
+    {
+        $this->person(password: 'password');
+        self::assertSame('ok', $this->signIn(password: 'password'));
+    }
+
+    public function test_the_page_answers_before_the_message_is_sent(): void
+    {
+        $this->person();
+        $sent = null;
+        Event::listen(RequestHandled::class, function () use (&$sent): void {
+            $sent = count($this->mail->sent);
+        });
+        $this->post('/forgot-password', ['email' => 'ana@example.test'])->assertOk();
+        self::assertSame([0, 1], [$sent, count($this->mail->sent)]);
+    }
+
+    public function test_an_unknown_address_takes_as_long_as_the_last_message(): void
+    {
+        Cache::put('base-recovery-seconds', 0.2, 60);
+        $started = microtime(true);
+        $this->app->make(Recovery::class)->request('nobody@example.test');
+        self::assertGreaterThanOrEqual(0.2, microtime(true) - $started);
+    }
+
+    public function test_the_owner_hears_about_a_changed_password(): void
+    {
+        $this->person();
+        $this->signIn();
+        $this->app['auth']->forgetGuards();
+        $this->post('/password', ['current' => self::PASSWORD, 'password' => 'sasvim druga'])->assertSee('changed');
+        self::assertCount(1, $this->mail->sent);
+        self::assertSame('ana@example.test', $this->mail->sent[0][0]);
+        self::assertStringContainsString('promijenjena je', $this->mail->sent[0][1]);
+        self::assertStringNotContainsString('sasvim druga', $this->mail->sent[0][1]);
+        $this->mail->on = false;
+        $this->app['auth']->forgetGuards();
+        $this->post('/password', ['current' => 'sasvim druga', 'password' => 'opet neka nova'])->assertSee('changed');
+        self::assertCount(1, $this->mail->sent);
     }
 
     public function test_refused_challenges_do_not_lock_the_account(): void

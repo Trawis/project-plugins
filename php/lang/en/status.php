@@ -13,6 +13,7 @@ return [
         'debug' => 'Development mode is on. Set APP_DEBUG to false in the .env file.',
         'mail' => 'The e-mail settings are incomplete. Check SMTP_* and MAIL_FROM in the .env file.',
         'push_math' => 'Switch on the PHP extension GMP or BCMath to send push messages faster.',
+        'proxy' => 'Visitors come through a proxy (for example Cloudflare), and the app sees only its address :address. So everybody shares one limit of attempts. Write TRUSTED_PROXIES=cloudflare or the address of the proxy into .env.',
         'disk' => 'Only :size MB are left on the disk.',
     ],
     'tasks' => 'Scheduled tasks',

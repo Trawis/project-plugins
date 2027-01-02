@@ -18,6 +18,9 @@ return [
     // Form
     'app_name_label' => 'Name of the app',
     'url_label' => 'Address of the app',
+    'setup_code_legend' => 'Proof of ownership',
+    'setup_code_help' => 'Open the file :file on your hosting and enter the code from it. This way nobody else can finish your installation.',
+    'setup_code_label' => 'Setup code',
     'database_type' => 'Type of database',
     'database_legend' => 'Database',
     'host' => 'Server',
@@ -83,6 +86,8 @@ return [
     'email' => 'Enter a valid e-mail address for the administrator.',
     'person' => 'The name of the administrator can have at most 120 characters.',
     'password' => 'The password must have at least 8 characters, at most 72 bytes, and match the repeated one.',
+    'password_common' => 'Attackers try this password first. Choose a less obvious one, for example a few unrelated words.',
+    'setup_code' => 'The setup code is not correct. Copy it from the file on the server.',
     'url' => 'The address of the app must match the address open in the browser.',
     'app_name' => 'The name of the app must have 1 to 100 characters.',
     'smtp' => 'Check the e-mail settings.',

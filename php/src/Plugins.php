@@ -8,6 +8,7 @@ use Illuminate\Support\ServiceProvider;
 use InvalidArgumentException;
 use Trawis\Base\Accounts\AccountsPlugin;
 use Trawis\Base\Audit\AuditPlugin;
+use Trawis\Base\Backup\BackupPlugin;
 use Trawis\Base\Captcha\CaptchaPlugin;
 use Trawis\Base\Cron\CronPlugin;
 use Trawis\Base\Http\HttpPlugin;
@@ -26,6 +27,7 @@ final class Plugins
         return [
             'accounts' => AccountsPlugin::class,
             'audit' => AuditPlugin::class,
+            'backup' => BackupPlugin::class,
             'captcha' => CaptchaPlugin::class,
             'cron' => CronPlugin::class,
             'http' => HttpPlugin::class,

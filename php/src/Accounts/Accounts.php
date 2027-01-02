@@ -12,11 +12,16 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use LogicException;
 use Trawis\Base\Audit\Audit;
+use Trawis\Base\Locale\Dates;
+use Trawis\Base\Mail\TextMail;
 
 /** The app's own table of people: which model it is and who may sign in comes from "accounts" in config/base.php. */
 class Accounts
 {
     private const STAMP = 'base.stamp';
+
+    /** Changes of an existing password. The owner gets a message, in case it was somebody else. */
+    private const CHANGED = ['password.change', 'password.recover', 'password.set'];
 
     /** @return Builder<covariant Model> */
     public function query(): Builder
@@ -100,7 +105,7 @@ class Accounts
         if (! Passwords::matches($current, $account->getAuthPassword())) {
             throw PasswordRefused::current();
         }
-        $this->storePassword($account, Passwords::hash($password, $confirmation), 'password.change');
+        $this->storePassword($account, Passwords::hash($password, $confirmation, (string) $account->getAttribute('email')), 'password.change');
         $this->remember($account);
     }
 
@@ -111,7 +116,21 @@ class Accounts
             $account->forceFill([$account->getAuthPasswordName() => $hash] + $more)->save();
             DB::table('base_account_links')->where('account_id', (string) $account->getAuthIdentifier())->delete();
             Audit::note($action, 'account', $account->getAuthIdentifier(), actorId: Auth::guard(config('base.accounts.guard'))->id() ?? $account->getAuthIdentifier());
+            if (in_array($action, self::CHANGED, true)) {
+                $address = (string) $account->getAttribute('email');
+                DB::afterCommit(static fn () => defer(static fn () => self::tellOwner($address), always: true));
+            }
         });
+    }
+
+    private static function tellOwner(string $address): void
+    {
+        $mail = app(TextMail::class);
+        if (! in_array('mail', (array) config('base.plugins'), true) || ! $mail->enabled()) {
+            return;
+        }
+        $texts = ['app' => (string) config('app.name'), 'time' => Dates::dateTime(now('UTC')), 'url' => rtrim((string) config('app.url'), '/')];
+        $mail->send($address, (string) __('base::accounts.changed.subject', $texts), (string) __('base::accounts.changed.body', $texts));
     }
 
     private function stamp(Model&Authenticatable $account): string

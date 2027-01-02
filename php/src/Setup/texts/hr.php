@@ -18,6 +18,9 @@ return [
     // Form
     'app_name_label' => 'Naziv aplikacije',
     'url_label' => 'Adresa aplikacije',
+    'setup_code_legend' => 'Potvrda vlasnika',
+    'setup_code_help' => 'Na hostingu otvorite datoteku :file i upišite kod iz nje. Tako nitko drugi ne može dovršiti vašu instalaciju.',
+    'setup_code_label' => 'Kod za postavljanje',
     'database_type' => 'Vrsta baze',
     'database_legend' => 'Baza podataka',
     'host' => 'Poslužitelj',
@@ -83,6 +86,8 @@ return [
     'email' => 'Unesite ispravnu adresu e-pošte administratora.',
     'person' => 'Ime administratora smije imati najviše 120 znakova.',
     'password' => 'Lozinka mora imati najmanje 8 znakova, najviše 72 bajta i podudarati se s potvrdom.',
+    'password_common' => 'Ta se lozinka prva isprobava pri provalama. Odaberite manje očitu, na primjer nekoliko nepovezanih riječi.',
+    'setup_code' => 'Kod za postavljanje nije ispravan. Prepišite ga iz datoteke na poslužitelju.',
     'url' => 'Adresa aplikacije mora odgovarati adresi otvorenoj u pregledniku.',
     'app_name' => 'Naziv aplikacije mora imati od 1 do 100 znakova.',
     'smtp' => 'Provjerite postavke e-pošte.',

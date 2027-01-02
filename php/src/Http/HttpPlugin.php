@@ -20,6 +20,7 @@ final class HttpPlugin extends ServiceProvider
         $router->aliasMiddleware('base.origin', RequireOwnOrigin::class);
         $router->aliasMiddleware('base.json', RequireJsonBody::class);
 
+        TrustedProxies::register();
         // Stack traces must not contain passwords or search texts.
         ini_set('zend.exception_ignore_args', '1');
         $this->app->afterResolving(Handler::class, SafeDatabaseLog::register(...));

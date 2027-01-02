@@ -43,6 +43,12 @@ return [
         'attempts' => 20,
     ],
 
+    // Download of the database, .env and the private files, on the status page. Needs "accounts" and "status".
+    'backup' => [
+        // Files and folders from the app's root.
+        'files' => ['.env', 'VERSION', 'storage/app/private'],
+    ],
+
     // Scheduled work: classes that extend Trawis\Base\Cron\Task, in the order in which they run.
     'cron' => ['tasks' => []],
 
@@ -54,6 +60,8 @@ return [
         'hsts' => 'secure',
         // Addresses whose errors are always JSON, for example ['api/*']. Other requests get JSON when they ask for it.
         'api' => [],
+        // Servers in front of the app, such as a CDN: "cloudflare", or addresses and ranges with commas between them.
+        'proxies' => '',
     ],
 
     // Languages, dates and holidays.

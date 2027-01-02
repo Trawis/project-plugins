@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 return [
     'password_rules' => 'The password needs at least 8 characters, at most 72 bytes, and must match the confirmation.',
+    'password_common' => 'Attackers try this password first. Choose a less obvious one, for example a few unrelated words.',
     'password_current' => 'The current password is wrong.',
-    'password_help' => 'At least 8 characters.',
+    'password_help' => 'At least 8 characters. Common passwords and your e-mail address are not allowed.',
     'sign_in' => [
         'ok' => 'You are signed in.',
         'refused' => 'The sign-in failed. Check the e-mail address and the password.',
@@ -24,6 +25,10 @@ return [
         'done' => 'The password was changed. Sign in again.',
         'subject' => ':app – Set a new password',
         'body' => "Open this link to set a new password for :app. It works for :minutes minutes:\n:url\n\nIf you didn't ask for this, ignore the message.",
+    ],
+    'changed' => [
+        'subject' => ':app – Your password was changed',
+        'body' => "The password of your account in :app was changed on :time.\n\nIf this was you, there is nothing to do. If not, set a new password at once on the sign-in page (:url) and tell the administrator.",
     ],
     'invitation' => [
         'invalid' => 'The activation link is not valid, was already used or has expired. Ask the administrator for a new one.',

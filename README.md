@@ -28,6 +28,15 @@ Two parts need no switch, because they also work before Laravel starts: `Trawis\
 
 ## Use in an app
 
+The package is not on Packagist, so Composer needs its address once. Run this in the folder with the app's `composer.json`:
+
+```sh
+composer config repositories.php-base vcs https://github.com/Trawis/project-plugins
+composer require trawis/php-base:^1.1
+```
+
+`composer update trawis/php-base` then brings every new 1.x version. Switch on the plugins you need:
+
 ```php
 // config/base.php
 use Trawis\Base\Settings\EnvFile;

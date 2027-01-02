@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.1.0
 
 - `locale`: `Dates::day()` gives the local day of a stored time.
 - `mail`: one set of SMTP rules, plain-text messages, a test message, and a clear reason when a message can't be sent.
